@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.util.List;
 
 import com.hr_nexus.documents.EmployeeDocumentRepository;
+import com.hr_nexus.notification.NotificationPublisher;
 import com.hr_nexus.ops.OpsRecord;
 import com.hr_nexus.ops.OpsRecordRepository;
 import com.hr_nexus.workflow.OnboardingWorkflow;
@@ -29,18 +30,21 @@ public class EmployeeController {
     private final OnboardingWorkflowRepository workflowRepository;
     private final WorkflowApprovalRepository approvalRepository;
     private final EmployeeDocumentRepository documentRepository;
+    private final NotificationPublisher notificationPublisher;
 
     public EmployeeController(
             EmployeeRepository repository,
             OpsRecordRepository opsRepository,
             OnboardingWorkflowRepository workflowRepository,
             WorkflowApprovalRepository approvalRepository,
-            EmployeeDocumentRepository documentRepository) {
+            EmployeeDocumentRepository documentRepository,
+            NotificationPublisher notificationPublisher) {
         this.repository = repository;
         this.opsRepository = opsRepository;
         this.workflowRepository = workflowRepository;
         this.approvalRepository = approvalRepository;
         this.documentRepository = documentRepository;
+        this.notificationPublisher = notificationPublisher;
     }
 
     // Request body for changing an employee's lifecycle status
@@ -83,6 +87,12 @@ public class EmployeeController {
         OnboardingWorkflow workflow = new OnboardingWorkflow();
         workflow.setEmployeeId(saved.getId());
         workflowRepository.save(workflow);
+
+        notificationPublisher.notifyHr(
+                "INFO",
+                "New employee added",
+                saved.getFirstName() + " " + saved.getLastName()
+                        + " was added. Onboarding has started.");
 
         return saved;
     }

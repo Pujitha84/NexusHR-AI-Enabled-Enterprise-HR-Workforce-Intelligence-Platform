@@ -6,6 +6,7 @@ import java.util.Locale;
 
 import com.hr_nexus.documents.EmployeeDocumentRepository;
 import com.hr_nexus.employee.EmployeeRepository;
+import com.hr_nexus.notification.NotificationPublisher;
 import com.hr_nexus.ops.OpsRecord;
 import com.hr_nexus.ops.OpsRecordRepository;
 
@@ -50,18 +51,21 @@ public class WorkflowController {
     private final EmployeeRepository employeeRepository;
     private final EmployeeDocumentRepository documentRepository;
     private final OpsRecordRepository opsRepository;
+    private final NotificationPublisher notificationPublisher;
 
     public WorkflowController(
             OnboardingWorkflowRepository workflowRepository,
             WorkflowApprovalRepository approvalRepository,
             EmployeeRepository employeeRepository,
             EmployeeDocumentRepository documentRepository,
-            OpsRecordRepository opsRepository) {
+            OpsRecordRepository opsRepository,
+            NotificationPublisher notificationPublisher) {
         this.workflowRepository = workflowRepository;
         this.approvalRepository = approvalRepository;
         this.employeeRepository = employeeRepository;
         this.documentRepository = documentRepository;
         this.opsRepository = opsRepository;
+        this.notificationPublisher = notificationPublisher;
     }
 
     @GetMapping
@@ -175,7 +179,43 @@ public class WorkflowController {
             }
         }
 
-        return toView(workflowRepository.save(workflow));
+        OnboardingWorkflow saved = workflowRepository.save(workflow);
+        notifyEmployeeAboutDecision(saved, step, decision, comment);
+
+        return toView(saved);
+    }
+
+    // Tell the employee what happened to their onboarding
+    private void notifyEmployeeAboutDecision(
+            OnboardingWorkflow workflow,
+            String step,
+            String decision,
+            String comment) {
+        String stepName = switch (step) {
+            case "DOCUMENT_CHECK" -> "Document check";
+            case "MANAGER_APPROVAL" -> "Manager approval";
+            default -> "HR approval";
+        };
+
+        if (decision.equals("REJECT")) {
+            notificationPublisher.notifyEmployee(
+                    workflow.getEmployeeId(),
+                    "APPROVAL",
+                    "Onboarding step rejected",
+                    stepName + " was rejected: " + comment);
+        } else if (workflow.getStatus().equals("COMPLETED")) {
+            notificationPublisher.notifyEmployee(
+                    workflow.getEmployeeId(),
+                    "APPROVAL",
+                    "Onboarding completed",
+                    "All approval steps are complete. Welcome aboard!");
+        } else {
+            notificationPublisher.notifyEmployee(
+                    workflow.getEmployeeId(),
+                    "APPROVAL",
+                    "Onboarding step approved",
+                    stepName + " was approved.");
+        }
     }
 
     // After a rejection, start the approval steps again from the beginning
