@@ -1,0 +1,47 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexushr
+  namespace: nexushr
+spec:
+  replicas: 2
+  strategy:
+    type: RollingUpdate          # zero-downtime releases
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  selector:
+    matchLabels:
+      app: nexushr
+  template:
+    metadata:
+      labels:
+        app: nexushr
+      annotations:
+        prometheus.io/scrape: "false"   # metrics need an HR login, see monitoring/prometheus.yml
+    spec:
+      containers:
+        - name: app
+          image: your-registry/nexushr:latest   # replace with your pushed image
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: nexushr-config
+            - secretRef:
+                name: nexushr-secrets
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /actuator/health/liveness
+              port: 8080
+            initialDelaySeconds: 60
+            periodSeconds: 15
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { memory: 1Gi }

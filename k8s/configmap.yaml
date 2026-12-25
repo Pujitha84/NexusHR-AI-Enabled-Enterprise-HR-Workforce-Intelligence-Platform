@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nexushr-config
+  namespace: nexushr
+data:
+  DB_HOST: postgres
+  DB_PORT: "5432"
+  DB_NAME: nexushr
+  DB_USERNAME: postgres
+  COOKIE_SECURE: "true"
+  DEMO_DATA: "false"
