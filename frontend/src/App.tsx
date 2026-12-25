@@ -9,6 +9,9 @@ import './lifecycle.css'
 import './theme.css'
 import Onboarding from './onboarding/Onboarding'
 import Insights from './insights/Insights'
+import ExportButtons from './export/ExportButtons'
+import NotificationBell from './notifications/NotificationBell'
+import AdminDashboard from './dashboard/AdminDashboard'
 
 type EmployeeStatus = 'ACTIVE' | 'ON_NOTICE' | 'OFFBOARDED'
 
@@ -387,7 +390,7 @@ function App() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [activePage, setActivePage] = useState<
-  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll' | 'onboarding' | 'insights'
+  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll' | 'onboarding' | 'insights' | 'dashboard'
 >('overview')
 
   const [attendanceDate, setAttendanceDate] = useState(today())
@@ -795,6 +798,14 @@ useEffect(() => {
 </a>
 
           <a
+            className={`nav-item ${activePage === 'dashboard' ? 'active' : ''}`}
+            href="#dashboard"
+            onClick={() => setActivePage('dashboard')}
+          >
+            <span>▤</span> Admin Dashboard
+          </a>
+
+          <a
             className={`nav-item ${activePage === 'insights' ? 'active' : ''}`}
             href="#insights"
             onClick={() => setActivePage('insights')}
@@ -889,6 +900,8 @@ useEffect(() => {
                     ? 'Workforce analytics'
                     : activePage === 'settings'
                       ? 'Settings'
+                      : activePage === 'dashboard'
+                        ? 'Admin Dashboard'
                       : activePage === 'insights'
                         ? 'AI Insights'
                       : activePage === 'onboarding'
@@ -908,9 +921,7 @@ useEffect(() => {
             <span className="system-status">
               <span /> System online
             </span>
-            <button className="icon-button" aria-label="Notifications">
-              ♧
-            </button>
+            <NotificationBell />
             <div className="avatar top-avatar">HR</div>
           </div>
         </header>
@@ -1164,10 +1175,38 @@ useEffect(() => {
                     />
                   </div>
 
-                  <span className="results-count">
-                    {filteredEmployees.length}{' '}
-                    {filteredEmployees.length === 1 ? 'employee' : 'employees'}
-                  </span>
+                  <div className="export-with-count">
+                    <span className="results-count">
+                      {filteredEmployees.length}{' '}
+                      {filteredEmployees.length === 1 ? 'employee' : 'employees'}
+                    </span>
+                    <ExportButtons
+                      filename="nexushr-employees"
+                      title="Employee directory"
+                      headers={[
+                        'Employee ID',
+                        'First name',
+                        'Last name',
+                        'Email',
+                        'Department',
+                        'Job title',
+                        'Status',
+                        'Joined',
+                        'Left',
+                      ]}
+                      rows={filteredEmployees.map((employee) => [
+                        `EMP-${String(employee.id).padStart(4, '0')}`,
+                        employee.firstName,
+                        employee.lastName,
+                        employee.email,
+                        employee.department,
+                        employee.jobTitle,
+                        employee.status ?? 'ACTIVE',
+                        employee.joiningDate,
+                        employee.offboardingDate,
+                      ])}
+                    />
+                  </div>
                 </div>
 
                 <div className="table-wrap">
@@ -1561,6 +1600,8 @@ useEffect(() => {
   <PayrollPage />
 ) : activePage === 'insights' ? (
   <Insights />
+) : activePage === 'dashboard' ? (
+  <AdminDashboard />
 ) : null}
 
           
