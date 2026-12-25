@@ -3,6 +3,7 @@ package com.hr_nexus.employee;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.hr_nexus.auth.AccountService;
 import com.hr_nexus.documents.EmployeeDocumentRepository;
 import com.hr_nexus.notification.NotificationPublisher;
 import com.hr_nexus.ops.OpsRecord;
@@ -31,6 +32,7 @@ public class EmployeeController {
     private final WorkflowApprovalRepository approvalRepository;
     private final EmployeeDocumentRepository documentRepository;
     private final NotificationPublisher notificationPublisher;
+    private final AccountService accountService;
 
     public EmployeeController(
             EmployeeRepository repository,
@@ -38,13 +40,15 @@ public class EmployeeController {
             OnboardingWorkflowRepository workflowRepository,
             WorkflowApprovalRepository approvalRepository,
             EmployeeDocumentRepository documentRepository,
-            NotificationPublisher notificationPublisher) {
+            NotificationPublisher notificationPublisher,
+            AccountService accountService) {
         this.repository = repository;
         this.opsRepository = opsRepository;
         this.workflowRepository = workflowRepository;
         this.approvalRepository = approvalRepository;
         this.documentRepository = documentRepository;
         this.notificationPublisher = notificationPublisher;
+        this.accountService = accountService;
     }
 
     // Request body for changing an employee's lifecycle status
@@ -128,6 +132,7 @@ public class EmployeeController {
 
     // Change lifecycle status: ACTIVE, ON_NOTICE or OFFBOARDED
     @PutMapping("/{id}/status")
+    @Transactional
     public Employee changeStatus(
             @PathVariable Long id,
             @RequestBody StatusChange change) {
@@ -145,6 +150,11 @@ public class EmployeeController {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Status must be ACTIVE, ON_NOTICE or OFFBOARDED");
+        }
+
+        // Reactivating does not switch the login back on: HR decides that
+        if (status.equals("OFFBOARDED")) {
+            accountService.disableForEmployee(id);
         }
 
         employee.setStatus(status);
@@ -165,7 +175,8 @@ public class EmployeeController {
                     "Employee not found");
         }
 
-        // Remove the employee's onboarding workflow and documents too
+        // Remove the employee's login, onboarding workflow and documents too
+        accountService.removeForEmployee(id);
         workflowRepository.findByEmployeeId(id).ifPresent(workflow ->
                 approvalRepository.deleteByWorkflowId(workflow.getId()));
         workflowRepository.deleteByEmployeeId(id);

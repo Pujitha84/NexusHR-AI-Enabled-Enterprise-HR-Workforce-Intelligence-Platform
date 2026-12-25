@@ -2,7 +2,9 @@ package com.hr_nexus;
 
 import com.hr_nexus.audit.AuditFilter;
 import com.hr_nexus.audit.AuditLogRepository;
+import com.hr_nexus.auth.AppUserRepository;
 import com.hr_nexus.auth.CustomUserDetailsService;
+import com.hr_nexus.security.AccountStatusFilter;
 import com.hr_nexus.security.JwtAuthFilter;
 import com.hr_nexus.security.JwtService;
 import com.hr_nexus.security.RateLimitFilter;
@@ -36,6 +38,7 @@ public class SecurityConfig {
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             AuditLogRepository auditLogRepository,
+            AppUserRepository appUserRepository,
             @Value("${app.rate-limit.login-per-minute:10}") int loginPerMinute,
             @Value("${app.rate-limit.api-per-minute:600}") int apiPerMinute)
             throws Exception {
@@ -85,11 +88,14 @@ public class SecurityConfig {
                                     + "font-src 'self' https://fonts.gstatic.com data:; "
                                     + "script-src 'self'; frame-ancestors 'none'; "
                                     + "base-uri 'self'; form-action 'self'")))
-            // Order: rate limit -> Bearer token -> audit trail
+            // Order: rate limit -> Bearer token -> account check -> audit trail
             .addFilterBefore(
                     new RateLimitFilter(loginPerMinute, apiPerMinute),
                     BasicAuthenticationFilter.class)
             .addFilterBefore(new JwtAuthFilter(jwtService), BasicAuthenticationFilter.class)
+            .addFilterAfter(
+                    new AccountStatusFilter(appUserRepository),
+                    BasicAuthenticationFilter.class)
             .addFilterBefore(
                     new AuditFilter(auditLogRepository), ExceptionTranslationFilter.class);
 

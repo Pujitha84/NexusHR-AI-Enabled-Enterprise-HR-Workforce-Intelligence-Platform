@@ -43,6 +43,8 @@ public class DataInitializer {
                     }
 
                     hr.setPassword(passwordEncoder.encode(password));
+                    hr.enable();
+                    hr.endSessions();
                     appUserRepository.save(hr);
 
                     System.out.println(

@@ -7,6 +7,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
+import com.hr_nexus.security.RequestPath;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -31,7 +33,7 @@ public class AuditFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
+        String path = RequestPath.of(request);
         if (!path.startsWith("/api/") || path.startsWith("/api/audit")) {
             return true;
         }
@@ -71,7 +73,7 @@ public class AuditFilter extends OncePerRequestFilter {
             AuditLog entry = new AuditLog();
             entry.setActor(limit(actor, 150));
             entry.setMethod(request.getMethod());
-            entry.setPath(limit(request.getRequestURI(), 300));
+            entry.setPath(limit(RequestPath.of(request), 300));
             entry.setStatus(status);
             entry.setIpAddress(limit(request.getRemoteAddr(), 64));
             repository.save(entry);

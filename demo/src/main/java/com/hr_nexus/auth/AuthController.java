@@ -4,6 +4,8 @@ package com.hr_nexus.auth;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.hr_nexus.security.AccountStatusFilter;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -67,6 +69,8 @@ public class AuthController {
 
             AppUser user = appUserRepository.findByEmail(email)
                     .orElseThrow();
+            session.setAttribute(
+                    AccountStatusFilter.VERSION, user.getSessionVersion());
 
             Map<String, Object> response = new LinkedHashMap<>();
             response.put("email", user.getEmail());

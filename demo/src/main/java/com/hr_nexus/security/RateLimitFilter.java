@@ -35,7 +35,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        return !request.getRequestURI().startsWith("/api/");
+        return !RequestPath.of(request).startsWith("/api/");
     }
 
     @Override
@@ -44,7 +44,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain chain) throws ServletException, IOException {
 
-        String path = request.getRequestURI();
+        String path = RequestPath.of(request);
         boolean login = "POST".equals(request.getMethod())
                 && (path.equals("/api/auth/login")
                         || path.equals("/api/auth/token")

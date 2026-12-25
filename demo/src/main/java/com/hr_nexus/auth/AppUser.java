@@ -36,6 +36,13 @@ public class AppUser {
     @Column(name = "employee_id", unique = true)
     private Long employeeId;
 
+    @Column(nullable = false)
+    private boolean enabled = true;
+
+    // Raised to end every session and token issued so far
+    @Column(nullable = false)
+    private int sessionVersion = 0;
+
     public AppUser() {
     }
 
@@ -82,5 +89,26 @@ public class AppUser {
 
     public void setEmployeeId(Long employeeId) {
         this.employeeId = employeeId;
+    }
+
+    public boolean isEnabled() {
+        return enabled;
+    }
+
+    public void enable() {
+        this.enabled = true;
+    }
+
+    public void disable() {
+        this.enabled = false;
+        endSessions();
+    }
+
+    public int getSessionVersion() {
+        return sessionVersion;
+    }
+
+    public void endSessions() {
+        this.sessionVersion++;
     }
 }

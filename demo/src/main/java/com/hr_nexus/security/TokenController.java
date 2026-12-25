@@ -66,8 +66,9 @@ public class TokenController {
             return error(HttpStatus.UNAUTHORIZED, "Refresh token is invalid or expired.");
         }
         Optional<AppUser> user = users.findByEmail(claims.get().email());
-        if (user.isEmpty()) {
-            return error(HttpStatus.UNAUTHORIZED, "Account not found.");
+        if (user.isEmpty() || !user.get().isEnabled()
+                || user.get().getSessionVersion() != claims.get().version()) {
+            return error(HttpStatus.UNAUTHORIZED, "Refresh token is no longer valid.");
         }
         return ResponseEntity.ok(pair(user.get()));
     }

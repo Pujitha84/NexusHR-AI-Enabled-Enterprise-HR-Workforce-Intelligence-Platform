@@ -45,6 +45,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                         .password("")
                         .roles(claims.get().role())
                         .build();
+                request.setAttribute(
+                        AccountStatusFilter.VERSION, claims.get().version());
                 SecurityContextHolder.getContext().setAuthentication(
                         UsernamePasswordAuthenticationToken.authenticated(
                                 details, null, details.getAuthorities()));

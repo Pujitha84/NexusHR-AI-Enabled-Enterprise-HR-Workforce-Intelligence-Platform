@@ -31,7 +31,7 @@ public class JwtService {
 
     private static final Logger log = LoggerFactory.getLogger(JwtService.class);
 
-    public record Claims(String email, String role, Long employeeId, String id, Instant expires) {
+    public record Claims(String email, String role, Long employeeId, int version, String id, Instant expires) {
     }
 
     private final byte[] key;
@@ -103,6 +103,7 @@ public class JwtService {
         claims.put("sub", user.getEmail());
         claims.put("role", user.getRole());
         claims.put("eid", user.getEmployeeId());
+        claims.put("ver", user.getSessionVersion());
         claims.put("typ", type);
         claims.put("jti", UUID.randomUUID().toString());
         claims.put("iat", now.getEpochSecond());
@@ -125,10 +126,12 @@ public class JwtService {
                 return Optional.empty();
             }
             Object eid = map.get("eid");
+            Object version = map.get("ver");
             return Optional.of(new Claims(
                     String.valueOf(map.get("sub")),
                     String.valueOf(map.get("role")),
                     eid == null ? null : ((Number) eid).longValue(),
+                    version == null ? 0 : ((Number) version).intValue(),
                     id, expires));
         } catch (RuntimeException ex) {
             return Optional.empty();

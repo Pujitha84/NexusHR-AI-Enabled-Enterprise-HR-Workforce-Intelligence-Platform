@@ -29,6 +29,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return User.withUsername(appUser.getEmail())
                 .password(appUser.getPassword())
                 .roles(appUser.getRole())
+                .disabled(!appUser.isEnabled())
                 .build();
     }
 }
