@@ -1,7 +1,9 @@
 
 package com.hr_nexus.payroll;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import java.math.BigDecimal;
 import java.util.List;
 
@@ -21,7 +23,7 @@ public class PayrollService {
     public Payroll getPayrollById(Long id) {
         return payrollRepository.findById(id)
                 .orElseThrow(() ->
-                        new RuntimeException("Payroll record not found: " + id));
+                        notFound(id));
     }
 
     public List<Payroll> getPayrollsByEmployee(Long employeeId) {
@@ -84,9 +86,14 @@ public class PayrollService {
 
     public void deletePayroll(Long id) {
         if (!payrollRepository.existsById(id)) {
-            throw new RuntimeException("Payroll record not found: " + id);
+            throw notFound(id);
         }
         payrollRepository.deleteById(id);
+    }
+
+    private ResponseStatusException notFound(Long id) {
+        return new ResponseStatusException(
+                HttpStatus.NOT_FOUND, "Payroll record not found: " + id);
     }
 
     private BigDecimal requireNonNegative(BigDecimal value, String field) {

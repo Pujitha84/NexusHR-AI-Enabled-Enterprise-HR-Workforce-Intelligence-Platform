@@ -1,7 +1,9 @@
 
 package com.hr_nexus.notification;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 
 @Service
@@ -64,7 +66,8 @@ public class NotificationService {
         Notification notification = notificationRepository
                 .findById(id)
                 .filter(item -> item.getEmployeeId().equals(employeeId))
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
                         "Notification not found for this employee"));
 
         notification.setRead(true);
@@ -75,7 +78,8 @@ public class NotificationService {
         Notification notification = notificationRepository
                 .findById(id)
                 .filter(item -> item.getEmployeeId().equals(employeeId))
-                .orElseThrow(() -> new RuntimeException(
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
                         "Notification not found for this employee"));
 
         notificationRepository.delete(notification);
