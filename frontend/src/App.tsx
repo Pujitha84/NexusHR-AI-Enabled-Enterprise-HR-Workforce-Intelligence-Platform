@@ -12,6 +12,7 @@ import Insights from './insights/Insights'
 import ExportButtons from './export/ExportButtons'
 import NotificationBell from './notifications/NotificationBell'
 import AdminDashboard from './dashboard/AdminDashboard'
+import EmployeeLogins from './accounts/EmployeeLogins'
 
 type EmployeeStatus = 'ACTIVE' | 'ON_NOTICE' | 'OFFBOARDED'
 
@@ -390,7 +391,7 @@ function App() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [activePage, setActivePage] = useState<
-  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll' | 'onboarding' | 'insights' | 'dashboard'
+  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll' | 'onboarding' | 'insights' | 'dashboard' | 'logins'
 >('overview')
 
   const [attendanceDate, setAttendanceDate] = useState(today())
@@ -638,7 +639,13 @@ useEffect(() => {
       setNotice(
         `${updated.firstName} ${updated.lastName} is now ${status
           .replace('_', ' ')
-          .toLowerCase()}.`,
+          .toLowerCase()}.${
+          status === 'OFFBOARDED'
+            ? ' They can no longer sign in.'
+            : employee.status === 'OFFBOARDED'
+              ? ' If they had a login, switch it back on in Employee logins.'
+              : ''
+        }`,
       )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
@@ -783,6 +790,14 @@ useEffect(() => {
           </a>
 
           <a
+            className={`nav-item ${activePage === 'logins' ? 'active' : ''}`}
+            href="#logins"
+            onClick={() => setActivePage('logins')}
+          >
+            <span>⚿</span> Employee logins
+          </a>
+
+          <a
             className={`nav-item ${activePage === 'attendance' ? 'active' : ''}`}
             href="#attendance"
             onClick={() => setActivePage('attendance')}
@@ -910,6 +925,8 @@ useEffect(() => {
                         ? 'Payroll'
                       : activePage === 'performance'
                         ? 'Performance'
+                        : activePage === 'logins'
+                          ? 'Employee logins'
                         : activePage === 'peopleops'
                           ? 'People Ops'
                           : 'Overview'}
@@ -1602,6 +1619,8 @@ useEffect(() => {
   <Insights />
 ) : activePage === 'dashboard' ? (
   <AdminDashboard />
+) : activePage === 'logins' ? (
+  <EmployeeLogins />
 ) : null}
 
           
