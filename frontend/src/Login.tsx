@@ -91,7 +91,7 @@ export default function Login({ onLogin }: LoginProps) {
                 <button
                   key={account.role}
                   type="button"
-                  style={{ padding: '6px 10px', borderRadius: 8, border: '1px solid #e3d3e3', background: '#fff', cursor: 'pointer' }}
+                  style={{ width: 'auto', margin: 0, padding: '8px 12px', borderRadius: 8, border: '1px solid #e3d3e3', background: '#fff', color: '#7a2f7a', fontSize: 13, cursor: 'pointer' }}
                   onClick={() => {
                     setEmail(account.email)
                     setPassword(account.password)

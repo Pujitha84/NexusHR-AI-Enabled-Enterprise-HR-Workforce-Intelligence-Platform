@@ -155,7 +155,7 @@ export default function AuthGate() {
         </p>
       )}
       {passwordChanged && (
-        <p role="status" style={{ padding: '0 20px', color: '#14633a' }}>
+        <p role="status" style={{ margin: 0, padding: '10px 20px', color: '#14633a' }}>
           Your password was changed.
         </p>
       )}
