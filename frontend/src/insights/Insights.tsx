@@ -1,5 +1,6 @@
 import SkillEngagement from './SkillEngagement'
 import './Insights.css'
+import { api } from '../api'
 import ExportButtons from '../export/ExportButtons'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
@@ -23,6 +24,16 @@ type Overview = {
   openOpsRecords: number
 }
 
+type Accuracy = {
+  people: number
+  accuracy: number
+  baseline: number
+  precision: number
+  recall: number
+}
+
+const percent = (share: number) => `${(share * 100).toFixed(1)}%`
+
 type Filter = 'ALL' | RiskLevel
 
 const FILTERS: { value: Filter; label: string }[] = [
@@ -41,6 +52,7 @@ const LEVEL_LABEL: Record<RiskLevel, string> = {
 export default function Insights() {
   const [risks, setRisks] = useState<Risk[]>([])
   const [overview, setOverview] = useState<Overview | null>(null)
+  const [accuracy, setAccuracy] = useState<Accuracy | null>(null)
   const [filter, setFilter] = useState<Filter>('ALL')
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -71,6 +83,12 @@ export default function Insights() {
   useEffect(() => {
     void load()
   }, [load])
+
+  useEffect(() => {
+    api<Accuracy>('/api/insights/attrition/accuracy')
+      .then(setAccuracy)
+      .catch(() => undefined) // the page works without it
+  }, [])
 
   const counts = useMemo(
     () => ({
@@ -145,6 +163,17 @@ export default function Insights() {
           <li>Joined in the last 90 days: +10</li>
         </ul>
         <p>60 and above is High, 30 to 59 is Medium, below 30 is Low.</p>
+        {accuracy && (
+          <p>
+            <strong>Accuracy check: {percent(accuracy.accuracy)}</strong> on{' '}
+            {accuracy.people} made-up sample employees, counting Medium and High
+            as likely to leave. Guessing that everyone stays would score{' '}
+            {percent(accuracy.baseline)}. The rules caught{' '}
+            {percent(accuracy.recall)} of the people who left, and{' '}
+            {percent(accuracy.precision)} of the people they flagged did leave.
+            Results on real employees may differ.
+          </p>
+        )}
       </details>
 
       <div className="ins-filters" role="group" aria-label="Filter by risk level">

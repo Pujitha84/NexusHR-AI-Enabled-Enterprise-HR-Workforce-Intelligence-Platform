@@ -25,4 +25,10 @@ public class InsightsController {
     public List<AttritionRisk> getAttritionRisks() {
         return insightsService.getAttritionRisks();
     }
+
+    // How often the rules are right on the labelled sample data
+    @GetMapping("/attrition/accuracy")
+    public AttritionAccuracy.Result getAttritionAccuracy() {
+        return AttritionAccuracy.check();
+    }
 }
