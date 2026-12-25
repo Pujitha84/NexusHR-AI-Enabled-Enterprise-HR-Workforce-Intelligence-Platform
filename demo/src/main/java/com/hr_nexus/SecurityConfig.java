@@ -42,6 +42,8 @@ public class SecurityConfig {
 
         http
             .csrf(csrf -> csrf.disable())
+            // Do not open a session just to remember a refused API call
+            .requestCache(cache -> cache.disable())
             .userDetailsService(userDetailsService)
             .authorizeHttpRequests(auth -> auth
     .requestMatchers("/api/auth/login", "/api/auth/token", "/api/auth/refresh",

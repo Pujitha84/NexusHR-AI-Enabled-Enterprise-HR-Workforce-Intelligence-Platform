@@ -10,6 +10,7 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -52,13 +53,17 @@ public class AuthController {
                             new UsernamePasswordAuthenticationToken(
                                     email, request.password()));
 
-            SecurityContextHolder.getContext()
-                    .setAuthentication(authentication);
-
+            // Give an existing session a new ID, so an ID that was known
+            // before login cannot be used afterwards (session fixation)
+            if (httpRequest.getSession(false) != null) {
+                httpRequest.changeSessionId();
+            }
             HttpSession session = httpRequest.getSession(true);
-            session.setAttribute(
-                    "SPRING_SECURITY_CONTEXT",
-                    SecurityContextHolder.getContext());
+
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(authentication);
+            SecurityContextHolder.setContext(context);
+            session.setAttribute("SPRING_SECURITY_CONTEXT", context);
 
             AppUser user = appUserRepository.findByEmail(email)
                     .orElseThrow();
