@@ -16,16 +16,30 @@ services:
       timeout: 3s
       retries: 10
 
+  # Login sessions, so restarting the app signs nobody out
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   app:
     build: .
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     ports:
       - "8080:8080"
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/nexushr
       DB_PASSWORD: ${DB_PASSWORD:-change-me}
+      SPRING_PROFILES_ACTIVE: redis
+      SPRING_DATA_REDIS_HOST: redis
       JWT_SECRET: ${JWT_SECRET:-local-development-secret-change-me-0123456789}
       # Real HR login (creates the account on first start)
       HR_EMAIL: ${HR_EMAIL:-admin@nexushr.local}

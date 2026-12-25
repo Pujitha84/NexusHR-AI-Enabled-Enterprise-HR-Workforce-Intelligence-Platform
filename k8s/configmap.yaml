@@ -10,3 +10,7 @@ data:
   DB_USERNAME: postgres
   COOKIE_SECURE: "true"
   DEMO_DATA: "false"
+  # Several pods share their sessions through Redis (see redis.yaml)
+  SPRING_PROFILES_ACTIVE: redis
+  SPRING_DATA_REDIS_HOST: redis
+  SPRING_DATA_REDIS_PORT: "6379"
