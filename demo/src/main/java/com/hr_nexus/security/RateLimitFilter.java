@@ -48,7 +48,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
         boolean login = "POST".equals(request.getMethod())
                 && (path.equals("/api/auth/login")
                         || path.equals("/api/auth/token")
-                        || path.equals("/api/auth/refresh"));
+                        || path.equals("/api/auth/refresh")
+                        || path.equals("/api/auth/password"));
 
         String bucket = (login ? "login:" : "api:") + request.getRemoteAddr();
         int limit = login ? loginLimit : apiLimit;

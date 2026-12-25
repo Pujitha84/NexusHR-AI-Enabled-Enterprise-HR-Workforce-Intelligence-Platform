@@ -55,6 +55,7 @@ public class SecurityConfig {
     .requestMatchers("/actuator/**").hasRole("HR")
     .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
     .requestMatchers("/api/employees/**").hasRole("HR")
+    .requestMatchers("/api/accounts/**").hasRole("HR")
     .requestMatchers("/api/leaves/**").hasAnyRole("HR", "EMPLOYEE", "MANAGER")
     .requestMatchers("/api/attendance/**").hasRole("HR")
     .requestMatchers("/api/payroll/**").hasRole("HR")

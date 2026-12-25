@@ -23,6 +23,9 @@ import org.springframework.web.filter.OncePerRequestFilter;
  * A session or token also stops working when its version is older than the
  * account's session_version. The request then continues as "not logged in",
  * which lets the login page work and gives 401 everywhere else.
+ *
+ * Someone with a temporary password can only reach /api/auth until they
+ * choose their own.
  */
 public class AccountStatusFilter extends OncePerRequestFilter {
 
@@ -59,6 +62,13 @@ public class AccountStatusFilter extends OncePerRequestFilter {
             if (user.isEmpty() || !user.get().isEnabled()
                     || isOutdated(request, user.get())) {
                 signOut(request);
+            } else if (user.get().isMustChangePassword()
+                    && !RequestPath.of(request).startsWith("/api/auth/")) {
+                response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                response.setContentType("application/json");
+                response.getWriter().write(
+                        "{\"message\":\"Choose your own password first.\"}");
+                return;
             }
         }
         chain.doFilter(request, response);

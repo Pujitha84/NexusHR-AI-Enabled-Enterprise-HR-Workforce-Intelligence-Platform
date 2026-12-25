@@ -43,6 +43,10 @@ public class AppUser {
     @Column(nullable = false)
     private int sessionVersion = 0;
 
+    // True after HR created the login or reset the password
+    @Column(nullable = false)
+    private boolean mustChangePassword = false;
+
     public AppUser() {
     }
 
@@ -102,6 +106,14 @@ public class AppUser {
     public void disable() {
         this.enabled = false;
         endSessions();
+    }
+
+    public boolean isMustChangePassword() {
+        return mustChangePassword;
+    }
+
+    public void setMustChangePassword(boolean mustChangePassword) {
+        this.mustChangePassword = mustChangePassword;
     }
 
     public int getSessionVersion() {

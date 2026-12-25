@@ -31,15 +31,23 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final AppUserRepository appUserRepository;
+    private final CurrentUserService currentUserService;
+    private final AccountService accountService;
 
     public AuthController(
             AuthenticationManager authenticationManager,
-            AppUserRepository appUserRepository) {
+            AppUserRepository appUserRepository,
+            CurrentUserService currentUserService,
+            AccountService accountService) {
         this.authenticationManager = authenticationManager;
         this.appUserRepository = appUserRepository;
+        this.currentUserService = currentUserService;
+        this.accountService = accountService;
     }
 
     public record LoginRequest(String email, String password) {}
+
+    public record PasswordRequest(String currentPassword, String newPassword) {}
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(
@@ -72,12 +80,7 @@ public class AuthController {
             session.setAttribute(
                     AccountStatusFilter.VERSION, user.getSessionVersion());
 
-            Map<String, Object> response = new LinkedHashMap<>();
-            response.put("email", user.getEmail());
-            response.put("role", user.getRole());
-            response.put("employeeId", user.getEmployeeId());
-
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok(view(user));
 
         } catch (AuthenticationException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -100,18 +103,40 @@ public class AuthController {
         String email = authentication.getName();
 
         return appUserRepository.findByEmail(email)
-                .map(user -> {
-                    Map<String, Object> response =
-                            new LinkedHashMap<>();
-                    response.put("email", user.getEmail());
-                    response.put("role", user.getRole());
-                    response.put("employeeId", user.getEmployeeId());
-                    return ResponseEntity.ok(response);
-                })
+                .map(user -> ResponseEntity.ok(view(user)))
                 .orElseGet(() -> ResponseEntity.status(
                         HttpStatus.UNAUTHORIZED).body(
                                 Map.of("message",
                                         "Account not found.")));
+    }
+
+    // Change your own password. This session stays signed in, all others end.
+    @PostMapping("/password")
+    public ResponseEntity<Map<String, Object>> changePassword(
+            @RequestBody PasswordRequest request,
+            Authentication authentication,
+            HttpServletRequest httpRequest) {
+
+        AppUser user = currentUserService.require(authentication);
+        accountService.changePassword(
+                user, request.currentPassword(), request.newPassword());
+
+        HttpSession session = httpRequest.getSession(false);
+        if (session != null) {
+            httpRequest.changeSessionId();
+            session.setAttribute(
+                    AccountStatusFilter.VERSION, user.getSessionVersion());
+        }
+        return ResponseEntity.ok(view(user));
+    }
+
+    private static Map<String, Object> view(AppUser user) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("email", user.getEmail());
+        response.put("role", user.getRole());
+        response.put("employeeId", user.getEmployeeId());
+        response.put("mustChangePassword", user.isMustChangePassword());
+        return response;
     }
 
     @PostMapping("/logout")
