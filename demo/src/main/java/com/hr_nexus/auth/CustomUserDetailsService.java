@@ -21,7 +21,8 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
-        AppUser appUser = appUserRepository.findByEmail(email)
+        AppUser appUser = appUserRepository.findByEmail(
+                        AppUser.normalizeEmail(email))
                 .orElseThrow(() -> new UsernameNotFoundException(
                         "Account not found"));
 

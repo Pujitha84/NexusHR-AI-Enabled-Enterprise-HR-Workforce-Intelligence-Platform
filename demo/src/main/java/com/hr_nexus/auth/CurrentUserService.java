@@ -1,7 +1,5 @@
 package com.hr_nexus.auth;
 
-import java.util.Locale;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
@@ -23,7 +21,7 @@ public class CurrentUserService {
             throw new ResponseStatusException(
                     HttpStatus.UNAUTHORIZED, "Login required");
         }
-        return users.findByEmail(authentication.getName().toLowerCase(Locale.ROOT))
+        return users.findByEmail(AppUser.normalizeEmail(authentication.getName()))
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.UNAUTHORIZED, "Account not found"));
     }

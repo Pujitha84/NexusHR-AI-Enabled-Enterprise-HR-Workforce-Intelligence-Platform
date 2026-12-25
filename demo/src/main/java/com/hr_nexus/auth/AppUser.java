@@ -1,6 +1,8 @@
 
 package com.hr_nexus.auth;
 
+import java.util.Locale;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -37,6 +39,11 @@ public class AppUser {
     public AppUser() {
     }
 
+    /** Emails are stored and looked up trimmed and in lower case. */
+    public static String normalizeEmail(String email) {
+        return email == null ? "" : email.trim().toLowerCase(Locale.ROOT);
+    }
+
     public Long getId() {
         return id;
     }
@@ -50,7 +57,7 @@ public class AppUser {
     }
 
     public void setEmail(String email) {
-        this.email = email;
+        this.email = normalizeEmail(email);
     }
 
     public String getPassword() {

@@ -43,11 +43,14 @@ public class AuthController {
             @RequestBody LoginRequest request,
             HttpServletRequest httpRequest) {
 
+        // Phones often capitalise the first letter
+        String email = AppUser.normalizeEmail(request.email());
+
         try {
             Authentication authentication =
                     authenticationManager.authenticate(
                             new UsernamePasswordAuthenticationToken(
-                                    request.email(), request.password()));
+                                    email, request.password()));
 
             SecurityContextHolder.getContext()
                     .setAuthentication(authentication);
@@ -57,7 +60,7 @@ public class AuthController {
                     "SPRING_SECURITY_CONTEXT",
                     SecurityContextHolder.getContext());
 
-            AppUser user = appUserRepository.findByEmail(request.email())
+            AppUser user = appUserRepository.findByEmail(email)
                     .orElseThrow();
 
             Map<String, Object> response = new LinkedHashMap<>();

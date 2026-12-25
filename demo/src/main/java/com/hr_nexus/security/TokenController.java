@@ -50,11 +50,11 @@ public class TokenController {
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(
-                            request.email().trim().toLowerCase(), request.password()));
+                            AppUser.normalizeEmail(request.email()), request.password()));
         } catch (AuthenticationException ex) {
             return error(HttpStatus.UNAUTHORIZED, "Invalid email or password.");
         }
-        AppUser user = users.findByEmail(request.email().trim().toLowerCase())
+        AppUser user = users.findByEmail(AppUser.normalizeEmail(request.email()))
                 .orElseThrow();
         return ResponseEntity.ok(pair(user));
     }
