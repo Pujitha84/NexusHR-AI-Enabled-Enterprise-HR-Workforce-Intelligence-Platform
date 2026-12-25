@@ -105,7 +105,7 @@ export default function Login({ onLogin }: LoginProps) {
         )}
 
         <p className="login-footer">
-          Secure access to your HR workspace
+          Forgot your password? Ask HR to reset it.
         </p>
       </section>
     </main>

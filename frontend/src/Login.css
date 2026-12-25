@@ -154,3 +154,14 @@
     font-size: 27px;
   }
 }
+
+.login-card .login-link {
+  width: auto;
+  margin: 0;
+  padding: 4px 8px;
+  background: none;
+  color: #7a2f7a;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: underline;
+}

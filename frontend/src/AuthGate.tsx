@@ -5,12 +5,15 @@ import Portal from './portal/Portal'
 import { applyTheme, getTheme, type Theme } from './darkMode'
 import './dark.css'
 import Login from './Login'
+import ChangePassword from './ChangePassword'
 import { getCurrentUser, login, logout, type AuthUser } from './auth'
 
 export default function AuthGate() {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [checking, setChecking] = useState(true)
   const [error, setError] = useState('')
+  const [changingPassword, setChangingPassword] = useState(false)
+  const [passwordChanged, setPasswordChanged] = useState(false)
   const [theme, setTheme] = useState<Theme>(getTheme)
 
   function toggleTheme() {
@@ -47,6 +50,8 @@ export default function AuthGate() {
     try {
       await logout()
       setUser(null)
+      setChangingPassword(false)
+      setPasswordChanged(false)
       setError('')
     } catch {
       setError('Logout failed. Please try again.')
@@ -80,11 +85,27 @@ export default function AuthGate() {
     )
   }
 
+  if (user.mustChangePassword || changingPassword) {
+    const required = Boolean(user.mustChangePassword)
+    return (
+      <ChangePassword
+        required={required}
+        onDone={(updated) => {
+          setUser(updated)
+          setChangingPassword(false)
+          setPasswordChanged(true)
+        }}
+        onCancel={() => (required ? void handleLogout() : setChangingPassword(false))}
+      />
+    )
+  }
+
   return (
     <>
       <header
         style={{
           display: 'flex',
+          flexWrap: 'wrap',
           justifyContent: 'flex-end',
           alignItems: 'center',
           gap: 14,
@@ -106,6 +127,16 @@ export default function AuthGate() {
         </button>
         <button
           type="button"
+          className="theme-toggle"
+          onClick={() => {
+            setPasswordChanged(false)
+            setChangingPassword(true)
+          }}
+        >
+          Change password
+        </button>
+        <button
+          type="button"
           onClick={handleLogout}
           style={{
             padding: '8px 13px',
@@ -121,6 +152,11 @@ export default function AuthGate() {
       {error && (
         <p role="alert" style={{ padding: '0 20px', color: '#b42318' }}>
           {error}
+        </p>
+      )}
+      {passwordChanged && (
+        <p role="status" style={{ padding: '0 20px', color: '#14633a' }}>
+          Your password was changed.
         </p>
       )}
       {user.role === 'HR' ? <App /> : <Portal user={user} />}
