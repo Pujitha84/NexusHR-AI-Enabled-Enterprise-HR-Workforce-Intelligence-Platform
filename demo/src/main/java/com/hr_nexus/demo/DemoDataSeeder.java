@@ -108,6 +108,7 @@ public class DemoDataSeeder implements ApplicationRunner {
     @Override
     @Transactional
     public void run(ApplicationArguments args) {
+        switchDemoLogins(enabled);
         if (!enabled) {
             return;
         }
@@ -160,6 +161,22 @@ public class DemoDataSeeder implements ApplicationRunner {
         log.info("Demo data ready.");
     }
 
+    // The demo password is public, so the logins only work in demo mode
+    private void switchDemoLogins(boolean on) {
+        for (String email : DemoMode.LOGINS) {
+            users.findByEmail(email)
+                    .filter(user -> user.isEnabled() != on)
+                    .ifPresent(user -> {
+                        if (on) {
+                            user.enable();
+                        } else {
+                            user.disable();
+                        }
+                        users.save(user);
+                    });
+        }
+    }
+
     private Employee employee(
             String first, String last, String department, String title,
             LocalDate joined, String status) {
@@ -175,9 +192,9 @@ public class DemoDataSeeder implements ApplicationRunner {
     }
 
     private void seedAccounts(Employee manager, Employee staff) {
-        account("hr@nexushr.demo", "HR", null);
-        account("manager@nexushr.demo", "MANAGER", manager.getId());
-        account("employee@nexushr.demo", "EMPLOYEE", staff.getId());
+        account(DemoMode.HR, "HR", null);
+        account(DemoMode.MANAGER, "MANAGER", manager.getId());
+        account(DemoMode.EMPLOYEE, "EMPLOYEE", staff.getId());
     }
 
     private void account(String email, String role, Long employeeId) {

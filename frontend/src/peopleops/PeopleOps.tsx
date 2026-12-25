@@ -159,7 +159,10 @@ export default function PeopleOps() {
         method: 'DELETE',
       })
 
-      if (!response.ok) throw new Error('Could not delete this record.')
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Could not delete this record.')
+      }
 
       setNotice('Record deleted.')
       await loadRecords()

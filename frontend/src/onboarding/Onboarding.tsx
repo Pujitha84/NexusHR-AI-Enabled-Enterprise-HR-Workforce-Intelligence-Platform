@@ -322,7 +322,10 @@ export default function Onboarding() {
         method: 'DELETE',
         credentials: 'same-origin',
       })
-      if (!response.ok) throw new Error('Could not delete this document.')
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Could not delete this document.')
+      }
       setNotice('Document deleted.')
       await loadDocuments(doc.employeeId)
     } catch (err) {

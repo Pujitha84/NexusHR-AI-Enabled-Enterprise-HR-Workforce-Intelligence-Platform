@@ -587,7 +587,10 @@ useEffect(() => {
         method: 'DELETE',
       })
 
-      if (!response.ok) throw new Error('Could not delete this employee.')
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Could not delete this employee.')
+      }
 
       setEmployees((current) =>
         current.filter((item) => item.id !== employee.id),

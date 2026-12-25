@@ -8,6 +8,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Pattern;
 
+import com.hr_nexus.demo.DemoMode;
 import com.hr_nexus.employee.Employee;
 import com.hr_nexus.employee.EmployeeRepository;
 
@@ -46,14 +47,17 @@ public class AccountService {
     private final AppUserRepository users;
     private final EmployeeRepository employees;
     private final PasswordEncoder passwordEncoder;
+    private final DemoMode demoMode;
 
     public AccountService(
             AppUserRepository users,
             EmployeeRepository employees,
-            PasswordEncoder passwordEncoder) {
+            PasswordEncoder passwordEncoder,
+            DemoMode demoMode) {
         this.users = users;
         this.employees = employees;
         this.passwordEncoder = passwordEncoder;
+        this.demoMode = demoMode;
     }
 
     public List<EmployeeLogin> list() {
@@ -141,6 +145,7 @@ public class AccountService {
     /** The person changes their own password. Other sessions are signed out. */
     @Transactional
     public void changePassword(AppUser user, String current, String next) {
+        requireNotDemo(user);
         if (current == null
                 || !passwordEncoder.matches(current, user.getPassword())) {
             throw error(HttpStatus.BAD_REQUEST, "Your current password is not correct.");
@@ -163,6 +168,7 @@ public class AccountService {
     @Transactional
     public void disableForEmployee(Long employeeId) {
         users.findByEmployeeId(employeeId).ifPresent(user -> {
+            requireNotDemo(user);
             user.disable();
             users.save(user);
         });
@@ -188,7 +194,15 @@ public class AccountService {
             throw error(HttpStatus.FORBIDDEN,
                     "HR logins are managed with HR_EMAIL and HR_PASSWORD");
         }
+        requireNotDemo(user);
         return user;
+    }
+
+    private void requireNotDemo(AppUser user) {
+        if (demoMode.isDemoLogin(user.getEmail())) {
+            throw error(HttpStatus.FORBIDDEN,
+                    "This is a shared demo login, so it cannot be changed.");
+        }
     }
 
     private void requireStillEmployed(AppUser user) {

@@ -4,6 +4,8 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import com.hr_nexus.demo.DemoMode;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,9 +35,9 @@ public class DemoInfoController {
             return body;
         }
         body.put("accounts", List.of(
-                account("HR", "HR administrator", "hr@nexushr.demo"),
-                account("MANAGER", "Engineering manager", "manager@nexushr.demo"),
-                account("EMPLOYEE", "Software engineer", "employee@nexushr.demo")));
+                account("HR", "HR administrator", DemoMode.HR),
+                account("MANAGER", "Engineering manager", DemoMode.MANAGER),
+                account("EMPLOYEE", "Software engineer", DemoMode.EMPLOYEE)));
         return body;
     }
 
