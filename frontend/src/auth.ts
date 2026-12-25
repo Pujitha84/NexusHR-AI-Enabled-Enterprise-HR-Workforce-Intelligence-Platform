@@ -3,12 +3,14 @@ export type AuthUser = {
   email: string
   role: string
   employeeId?: number | string
+  mustChangePassword?: boolean
 }
 
 type LoginResponse = {
   email?: string
   role?: string
   employeeId?: number | string
+  mustChangePassword?: boolean
   message?: string
 }
 
@@ -39,6 +41,7 @@ export async function login(
     email: data.email,
     role: data.role,
     employeeId: data.employeeId,
+    mustChangePassword: data.mustChangePassword,
   }
 }
 
@@ -76,5 +79,6 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     email: data.email,
     role: data.role,
     employeeId: data.employeeId,
+    mustChangePassword: data.mustChangePassword,
   }
 }

@@ -4,12 +4,15 @@ package com.hr_nexus.auth;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.hr_nexus.security.AccountStatusFilter;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.security.core.context.SecurityContext;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -28,44 +31,56 @@ public class AuthController {
 
     private final AuthenticationManager authenticationManager;
     private final AppUserRepository appUserRepository;
+    private final CurrentUserService currentUserService;
+    private final AccountService accountService;
 
     public AuthController(
             AuthenticationManager authenticationManager,
-            AppUserRepository appUserRepository) {
+            AppUserRepository appUserRepository,
+            CurrentUserService currentUserService,
+            AccountService accountService) {
         this.authenticationManager = authenticationManager;
         this.appUserRepository = appUserRepository;
+        this.currentUserService = currentUserService;
+        this.accountService = accountService;
     }
 
     public record LoginRequest(String email, String password) {}
+
+    public record PasswordRequest(String currentPassword, String newPassword) {}
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, Object>> login(
             @RequestBody LoginRequest request,
             HttpServletRequest httpRequest) {
 
+        // Phones often capitalise the first letter
+        String email = AppUser.normalizeEmail(request.email());
+
         try {
             Authentication authentication =
                     authenticationManager.authenticate(
                             new UsernamePasswordAuthenticationToken(
-                                    request.email(), request.password()));
+                                    email, request.password()));
 
-            SecurityContextHolder.getContext()
-                    .setAuthentication(authentication);
-
+            // Give an existing session a new ID, so an ID that was known
+            // before login cannot be used afterwards (session fixation)
+            if (httpRequest.getSession(false) != null) {
+                httpRequest.changeSessionId();
+            }
             HttpSession session = httpRequest.getSession(true);
-            session.setAttribute(
-                    "SPRING_SECURITY_CONTEXT",
-                    SecurityContextHolder.getContext());
 
-            AppUser user = appUserRepository.findByEmail(request.email())
+            SecurityContext context = SecurityContextHolder.createEmptyContext();
+            context.setAuthentication(authentication);
+            SecurityContextHolder.setContext(context);
+            session.setAttribute("SPRING_SECURITY_CONTEXT", context);
+
+            AppUser user = appUserRepository.findByEmail(email)
                     .orElseThrow();
+            session.setAttribute(
+                    AccountStatusFilter.VERSION, user.getSessionVersion());
 
-            Map<String, Object> response = new LinkedHashMap<>();
-            response.put("email", user.getEmail());
-            response.put("role", user.getRole());
-            response.put("employeeId", user.getEmployeeId());
-
-            return ResponseEntity.ok(response);
+            return ResponseEntity.ok(view(user));
 
         } catch (AuthenticationException ex) {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
@@ -88,18 +103,40 @@ public class AuthController {
         String email = authentication.getName();
 
         return appUserRepository.findByEmail(email)
-                .map(user -> {
-                    Map<String, Object> response =
-                            new LinkedHashMap<>();
-                    response.put("email", user.getEmail());
-                    response.put("role", user.getRole());
-                    response.put("employeeId", user.getEmployeeId());
-                    return ResponseEntity.ok(response);
-                })
+                .map(user -> ResponseEntity.ok(view(user)))
                 .orElseGet(() -> ResponseEntity.status(
                         HttpStatus.UNAUTHORIZED).body(
                                 Map.of("message",
                                         "Account not found.")));
+    }
+
+    // Change your own password. This session stays signed in, all others end.
+    @PostMapping("/password")
+    public ResponseEntity<Map<String, Object>> changePassword(
+            @RequestBody PasswordRequest request,
+            Authentication authentication,
+            HttpServletRequest httpRequest) {
+
+        AppUser user = currentUserService.require(authentication);
+        accountService.changePassword(
+                user, request.currentPassword(), request.newPassword());
+
+        HttpSession session = httpRequest.getSession(false);
+        if (session != null) {
+            httpRequest.changeSessionId();
+            session.setAttribute(
+                    AccountStatusFilter.VERSION, user.getSessionVersion());
+        }
+        return ResponseEntity.ok(view(user));
+    }
+
+    private static Map<String, Object> view(AppUser user) {
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("email", user.getEmail());
+        response.put("role", user.getRole());
+        response.put("employeeId", user.getEmployeeId());
+        response.put("mustChangePassword", user.isMustChangePassword());
+        return response;
     }
 
     @PostMapping("/logout")

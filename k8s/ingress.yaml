@@ -1,0 +1,24 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nexushr
+  namespace: nexushr
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"   # keeps live notification streams open
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [nexushr.example.com]
+      secretName: nexushr-tls
+  rules:
+    - host: nexushr.example.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: nexushr
+                port:
+                  number: 80

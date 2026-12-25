@@ -1,4 +1,6 @@
+import PayrollAutomation from './PayrollAutomation'
 import './Payroll.css'
+import ExportButtons from '../export/ExportButtons'
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from 'react'
 
 type PayrollRecord = {
@@ -16,6 +18,7 @@ type EmployeeOption = {
   id: number
   firstName: string
   lastName: string
+  status?: string
 }
 
 const money = new Intl.NumberFormat('en-IN', {
@@ -184,7 +187,10 @@ export default function PayrollPage() {
         method: 'DELETE',
         credentials: 'same-origin',
       })
-      if (!response.ok) throw new Error('Could not delete this record.')
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Could not delete this record.')
+      }
       setNotice('Payroll record deleted.')
       await loadData()
     } catch (err) {
@@ -259,7 +265,9 @@ export default function PayrollPage() {
             onChange={(e) => updateField('employeeId', e.target.value)}
           >
             <option value="">Select employee</option>
-            {employees.map((employee) => (
+            {employees
+              .filter((employee) => employee.status !== 'OFFBOARDED')
+              .map((employee) => (
               <option key={employee.id} value={employee.id}>
                 {employee.firstName} {employee.lastName} (ID {employee.id})
               </option>
@@ -338,6 +346,30 @@ export default function PayrollPage() {
             ))}
           </select>
         </label>
+        <ExportButtons
+          filename="nexushr-payroll"
+          title="Payroll records"
+          headers={[
+            'Employee',
+            'Employee ID',
+            'Pay period',
+            'Basic salary',
+            'Allowances',
+            'Deductions',
+            'Net salary',
+            'Payment date',
+          ]}
+          rows={visibleRecords.map((record) => [
+            employeeName(record.employeeId),
+            record.employeeId,
+            record.payPeriod,
+            Number(record.basicSalary),
+            Number(record.allowances),
+            Number(record.deductions),
+            Number(record.netSalary),
+            record.paymentDate,
+          ])}
+        />
       </div>
 
       {loading ? (
@@ -385,6 +417,7 @@ export default function PayrollPage() {
           </table>
         </div>
       )}
+      <PayrollAutomation />
     </section>
   )
 }

@@ -1,3 +1,4 @@
+import GoalsFeedback from './GoalsFeedback'
 import './Performance.css'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 
@@ -105,7 +106,10 @@ export default function PerformanceReviews() {
         method: 'DELETE',
         credentials: 'same-origin',
       })
-      if (!response.ok) throw new Error('Could not delete this review.')
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Could not delete this review.')
+      }
       setNotice('Review deleted.')
       await loadReviews()
     } catch (err) {
@@ -225,6 +229,7 @@ export default function PerformanceReviews() {
           ))}
         </div>
       )}
+      <GoalsFeedback />
     </section>
   )
 }

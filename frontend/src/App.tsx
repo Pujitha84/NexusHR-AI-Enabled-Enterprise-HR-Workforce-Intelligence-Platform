@@ -5,6 +5,16 @@ import LeaveManagement from './LeaveManagement'
 import PeopleOps from './peopleops/PeopleOps'
 import PerformanceReviews from './performance/Performance'
 import PayrollPage from './payroll/Payroll'
+import './lifecycle.css'
+import './theme.css'
+import Onboarding from './onboarding/Onboarding'
+import Insights from './insights/Insights'
+import ExportButtons from './export/ExportButtons'
+import NotificationBell from './notifications/NotificationBell'
+import AdminDashboard from './dashboard/AdminDashboard'
+import EmployeeLogins from './accounts/EmployeeLogins'
+
+type EmployeeStatus = 'ACTIVE' | 'ON_NOTICE' | 'OFFBOARDED'
 
 type Employee = {
   id: number
@@ -13,6 +23,9 @@ type Employee = {
   email: string
   department: string
   jobTitle: string
+  status?: EmployeeStatus
+  joiningDate?: string | null
+  offboardingDate?: string | null
 }
 
 type EmployeeForm = {
@@ -378,7 +391,7 @@ function App() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [activePage, setActivePage] = useState<
-  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll'
+  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll' | 'onboarding' | 'insights' | 'dashboard' | 'logins'
 >('overview')
 
   const [attendanceDate, setAttendanceDate] = useState(today())
@@ -574,7 +587,10 @@ useEffect(() => {
         method: 'DELETE',
       })
 
-      if (!response.ok) throw new Error('Could not delete this employee.')
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Could not delete this employee.')
+      }
 
       setEmployees((current) =>
         current.filter((item) => item.id !== employee.id),
@@ -583,6 +599,57 @@ useEffect(() => {
       if (editingId === employee.id) closeForm()
 
       setNotice(`${employee.firstName} ${employee.lastName} was deleted.`)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.')
+    }
+  }
+
+  async function changeEmployeeStatus(
+    employee: Employee,
+    status: EmployeeStatus,
+  ) {
+    const action =
+      status === 'OFFBOARDED'
+        ? 'offboard'
+        : status === 'ON_NOTICE'
+          ? 'put on notice'
+          : 'reactivate'
+
+    const confirmed = window.confirm(
+      `Do you want to ${action} ${employee.firstName} ${employee.lastName}?`,
+    )
+    if (!confirmed) return
+
+    setError('')
+    setNotice('')
+
+    try {
+      const response = await fetch(`/api/employees/${employee.id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      })
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Could not update employment status.')
+      }
+
+      const updated: Employee = await response.json()
+      setEmployees((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item)),
+      )
+      setNotice(
+        `${updated.firstName} ${updated.lastName} is now ${status
+          .replace('_', ' ')
+          .toLowerCase()}.${
+          status === 'OFFBOARDED'
+            ? ' They can no longer sign in.'
+            : employee.status === 'OFFBOARDED'
+              ? ' If they had a login, switch it back on in Employee logins.'
+              : ''
+        }`,
+      )
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong.')
     }
@@ -726,6 +793,14 @@ useEffect(() => {
           </a>
 
           <a
+            className={`nav-item ${activePage === 'logins' ? 'active' : ''}`}
+            href="#logins"
+            onClick={() => setActivePage('logins')}
+          >
+            <span>⚿</span> Employee logins
+          </a>
+
+          <a
             className={`nav-item ${activePage === 'attendance' ? 'active' : ''}`}
             href="#attendance"
             onClick={() => setActivePage('attendance')}
@@ -739,6 +814,30 @@ useEffect(() => {
 >
            <span>▣</span> Leave Management
 </a>
+
+          <a
+            className={`nav-item ${activePage === 'dashboard' ? 'active' : ''}`}
+            href="#dashboard"
+            onClick={() => setActivePage('dashboard')}
+          >
+            <span>▤</span> Admin Dashboard
+          </a>
+
+          <a
+            className={`nav-item ${activePage === 'insights' ? 'active' : ''}`}
+            href="#insights"
+            onClick={() => setActivePage('insights')}
+          >
+            <span>✦</span> AI Insights
+          </a>
+
+          <a
+            className={`nav-item ${activePage === 'onboarding' ? 'active' : ''}`}
+            href="#onboarding"
+            onClick={() => setActivePage('onboarding')}
+          >
+            <span>☑</span> Onboarding
+          </a>
 
           <a
             className={`nav-item ${activePage === 'payroll' ? 'active' : ''}`}
@@ -819,10 +918,18 @@ useEffect(() => {
                     ? 'Workforce analytics'
                     : activePage === 'settings'
                       ? 'Settings'
+                      : activePage === 'dashboard'
+                        ? 'Admin Dashboard'
+                      : activePage === 'insights'
+                        ? 'AI Insights'
+                      : activePage === 'onboarding'
+                        ? 'Onboarding'
                       : activePage === 'payroll'
                         ? 'Payroll'
                       : activePage === 'performance'
                         ? 'Performance'
+                        : activePage === 'logins'
+                          ? 'Employee logins'
                         : activePage === 'peopleops'
                           ? 'People Ops'
                           : 'Overview'}
@@ -834,9 +941,7 @@ useEffect(() => {
             <span className="system-status">
               <span /> System online
             </span>
-            <button className="icon-button" aria-label="Notifications">
-              ♧
-            </button>
+            <NotificationBell />
             <div className="avatar top-avatar">HR</div>
           </div>
         </header>
@@ -1090,10 +1195,38 @@ useEffect(() => {
                     />
                   </div>
 
-                  <span className="results-count">
-                    {filteredEmployees.length}{' '}
-                    {filteredEmployees.length === 1 ? 'employee' : 'employees'}
-                  </span>
+                  <div className="export-with-count">
+                    <span className="results-count">
+                      {filteredEmployees.length}{' '}
+                      {filteredEmployees.length === 1 ? 'employee' : 'employees'}
+                    </span>
+                    <ExportButtons
+                      filename="nexushr-employees"
+                      title="Employee directory"
+                      headers={[
+                        'Employee ID',
+                        'First name',
+                        'Last name',
+                        'Email',
+                        'Department',
+                        'Job title',
+                        'Status',
+                        'Joined',
+                        'Left',
+                      ]}
+                      rows={filteredEmployees.map((employee) => [
+                        `EMP-${String(employee.id).padStart(4, '0')}`,
+                        employee.firstName,
+                        employee.lastName,
+                        employee.email,
+                        employee.department,
+                        employee.jobTitle,
+                        employee.status ?? 'ACTIVE',
+                        employee.joiningDate,
+                        employee.offboardingDate,
+                      ])}
+                    />
+                  </div>
                 </div>
 
                 <div className="table-wrap">
@@ -1103,6 +1236,7 @@ useEffect(() => {
                         <th>EMPLOYEE</th>
                         <th>DEPARTMENT</th>
                         <th>JOB TITLE</th>
+                        <th>STATUS</th>
                         <th>EMPLOYEE ID</th>
                         <th>
                           <span className="sr-only">Actions</span>
@@ -1113,13 +1247,13 @@ useEffect(() => {
                     <tbody>
                       {loading ? (
                         <tr>
-                          <td colSpan={5} className="empty-state">
+                          <td colSpan={6} className="empty-state">
                             Loading employee records...
                           </td>
                         </tr>
                       ) : filteredEmployees.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="empty-state">
+                          <td colSpan={6} className="empty-state">
                             {search
                               ? 'No employees match your search.'
                               : 'No employees yet. Add your first employee to get started.'}
@@ -1150,6 +1284,33 @@ useEffect(() => {
                             </td>
 
                             <td>{employee.jobTitle || '—'}</td>
+
+                            <td>
+                              <select
+                                className={`status-select status-${(employee.status ?? 'ACTIVE').toLowerCase()}`}
+                                value={employee.status ?? 'ACTIVE'}
+                                aria-label={`Employment status for ${employee.firstName} ${employee.lastName}`}
+                                onChange={(event) =>
+                                  void changeEmployeeStatus(
+                                    employee,
+                                    event.target.value as EmployeeStatus,
+                                  )
+                                }
+                              >
+                                <option value="ACTIVE">Active</option>
+                                <option value="ON_NOTICE">On notice</option>
+                                <option value="OFFBOARDED">Offboarded</option>
+                              </select>
+                              {employee.offboardingDate ? (
+                                <small className="status-date">
+                                  Left {employee.offboardingDate}
+                                </small>
+                              ) : employee.joiningDate ? (
+                                <small className="status-date">
+                                  Joined {employee.joiningDate}
+                                </small>
+                              ) : null}
+                            </td>
 
                             <td>
                               <span className="employee-id">
@@ -1316,7 +1477,9 @@ useEffect(() => {
                           </td>
                         </tr>
                       ) : (
-                        employees.map((employee) => {
+                        employees
+                          .filter((employee) => employee.status !== 'OFFBOARDED')
+                          .map((employee) => {
                           const record = getAttendance(employee.id)
                           const status = record?.status ?? 'PRESENT'
 
@@ -1451,8 +1614,16 @@ useEffect(() => {
   <PeopleOps />
 ) : activePage === 'performance' ? (
   <PerformanceReviews />
+) : activePage === 'onboarding' ? (
+  <Onboarding />
 ) : activePage === 'payroll' ? (
   <PayrollPage />
+) : activePage === 'insights' ? (
+  <Insights />
+) : activePage === 'dashboard' ? (
+  <AdminDashboard />
+) : activePage === 'logins' ? (
+  <EmployeeLogins />
 ) : null}
 
           

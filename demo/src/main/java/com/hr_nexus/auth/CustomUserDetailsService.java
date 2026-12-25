@@ -21,13 +21,15 @@ public class CustomUserDetailsService implements UserDetailsService {
     public UserDetails loadUserByUsername(String email)
             throws UsernameNotFoundException {
 
-        AppUser appUser = appUserRepository.findByEmail(email)
+        AppUser appUser = appUserRepository.findByEmail(
+                        AppUser.normalizeEmail(email))
                 .orElseThrow(() -> new UsernameNotFoundException(
                         "Account not found"));
 
         return User.withUsername(appUser.getEmail())
                 .password(appUser.getPassword())
                 .roles(appUser.getRole())
+                .disabled(!appUser.isEnabled())
                 .build();
     }
 }

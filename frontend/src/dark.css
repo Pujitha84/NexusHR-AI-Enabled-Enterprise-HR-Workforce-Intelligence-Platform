@@ -1,0 +1,24 @@
+/*
+ * Dark mode for the whole app. The existing screens use fixed colours, so
+ * instead of rewriting every stylesheet the page is inverted and the hue is
+ * rotated back; images and charts are inverted again so they look normal.
+ */
+html[data-theme='dark'] {
+  background: #121212;
+  filter: invert(0.92) hue-rotate(180deg);
+  color-scheme: dark;
+}
+html[data-theme='dark'] img,
+html[data-theme='dark'] video,
+html[data-theme='dark'] canvas,
+html[data-theme='dark'] .nx-keep-colors {
+  filter: invert(1) hue-rotate(180deg);
+}
+.theme-toggle {
+  padding: 8px 12px;
+  border: 1px solid #dfe4ee;
+  border-radius: 8px;
+  background: #fff;
+  cursor: pointer;
+  font-size: 13px;
+}

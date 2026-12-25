@@ -36,6 +36,19 @@ public class Payroll {
 
     private LocalDateTime createdAt = LocalDateTime.now();
 
+    // Breakdown filled by the automated payroll run (null for manual records)
+    @Column(precision = 12, scale = 2)
+    private BigDecimal pfDeduction;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal professionalTax;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal incomeTax;
+
+    @Column(precision = 12, scale = 2)
+    private BigDecimal lopDeduction;
+
     public Payroll() {}
 
     public Long getId() { return id; }
@@ -47,6 +60,15 @@ public class Payroll {
     public BigDecimal getNetSalary() { return netSalary; }
     public LocalDate getPaymentDate() { return paymentDate; }
     public LocalDateTime getCreatedAt() { return createdAt; }
+
+    public BigDecimal getPfDeduction() { return pfDeduction; }
+    public BigDecimal getProfessionalTax() { return professionalTax; }
+    public BigDecimal getIncomeTax() { return incomeTax; }
+    public BigDecimal getLopDeduction() { return lopDeduction; }
+    public void setPfDeduction(BigDecimal v) { this.pfDeduction = v; }
+    public void setProfessionalTax(BigDecimal v) { this.professionalTax = v; }
+    public void setIncomeTax(BigDecimal v) { this.incomeTax = v; }
+    public void setLopDeduction(BigDecimal v) { this.lopDeduction = v; }
 
     public void setId(Long id) { this.id = id; }
     public void setEmployeeId(Long employeeId) { this.employeeId = employeeId; }
