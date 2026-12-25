@@ -29,6 +29,10 @@ public class Attendance {
     private LocalTime checkIn;
     private LocalTime checkOut;
 
+    // How the record was made: MANUAL (HR) or BIOMETRIC_SIM (self check-in)
+    @Column(length = 30)
+    private String source;
+
     public Attendance() {}
 
     public Long getId() { return id; }
@@ -52,4 +56,7 @@ public class Attendance {
 
     public LocalTime getCheckOut() { return checkOut; }
     public void setCheckOut(LocalTime checkOut) { this.checkOut = checkOut; }
+
+    public String getSource() { return source; }
+    public void setSource(String source) { this.source = source; }
 }
