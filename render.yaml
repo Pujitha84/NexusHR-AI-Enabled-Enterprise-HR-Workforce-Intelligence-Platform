@@ -1,0 +1,46 @@
+# Render Blueprint: free-tier demo (web service built from the Dockerfile + Postgres).
+# Render dashboard > New > Blueprint > pick this repo.
+services:
+  - type: web
+    name: nexushr
+    runtime: docker
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: nexushr-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: nexushr-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: nexushr-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: nexushr-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: nexushr-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      - key: COOKIE_SECURE
+        value: "true"
+      - key: DEMO_DATA
+        value: "true"
+      - key: DEMO_PASSWORD
+        value: Demo@2026
+      - key: HR_EMAIL
+        sync: false
+      - key: HR_PASSWORD
+        sync: false
+
+databases:
+  - name: nexushr-db
+    plan: free
+    databaseName: nexushr

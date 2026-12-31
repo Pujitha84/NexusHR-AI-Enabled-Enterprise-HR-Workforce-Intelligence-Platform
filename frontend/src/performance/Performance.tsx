@@ -1,3 +1,4 @@
+import GoalsFeedback from './GoalsFeedback'
 import './Performance.css'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 
@@ -225,6 +226,7 @@ export default function PerformanceReviews() {
           ))}
         </div>
       )}
+      <GoalsFeedback />
     </section>
   )
 }

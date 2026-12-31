@@ -5,6 +5,16 @@ import LeaveManagement from './LeaveManagement'
 import PeopleOps from './peopleops/PeopleOps'
 import PerformanceReviews from './performance/Performance'
 import PayrollPage from './payroll/Payroll'
+import './lifecycle.css'
+import './theme.css'
+import Onboarding from './onboarding/Onboarding'
+import Insights from './insights/Insights'
+import ExportButtons from './export/ExportButtons'
+import NotificationBell from './notifications/NotificationBell'
+import AdminDashboard from './dashboard/AdminDashboard'
+import Profile, { initialsOf, type ProfileData } from './profile/Profile'
+
+type EmployeeStatus = 'ACTIVE' | 'ON_NOTICE' | 'OFFBOARDED'
 
 type Employee = {
   id: number
@@ -13,6 +23,9 @@ type Employee = {
   email: string
   department: string
   jobTitle: string
+  status?: EmployeeStatus
+  joiningDate?: string | null
+  offboardingDate?: string | null
 }
 
 type EmployeeForm = {
@@ -378,8 +391,20 @@ function App() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [activePage, setActivePage] = useState<
-  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll'
+  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll' | 'onboarding' | 'insights' | 'dashboard' | 'profile'
 >('overview')
+
+  // Name and details shown in the sidebar and top bar (edited on the Profile page)
+  const [hrProfile, setHrProfile] = useState<ProfileData | null>(null)
+
+  useEffect(() => {
+    fetch('/api/profile', { credentials: 'same-origin' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data) setHrProfile(data as ProfileData)
+      })
+      .catch(() => undefined)
+  }, [])
 
   const [attendanceDate, setAttendanceDate] = useState(today())
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([])
@@ -588,6 +613,51 @@ useEffect(() => {
     }
   }
 
+  async function changeEmployeeStatus(
+    employee: Employee,
+    status: EmployeeStatus,
+  ) {
+    const action =
+      status === 'OFFBOARDED'
+        ? 'offboard'
+        : status === 'ON_NOTICE'
+          ? 'put on notice'
+          : 'reactivate'
+
+    const confirmed = window.confirm(
+      `Do you want to ${action} ${employee.firstName} ${employee.lastName}?`,
+    )
+    if (!confirmed) return
+
+    setError('')
+    setNotice('')
+
+    try {
+      const response = await fetch(`/api/employees/${employee.id}/status`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status }),
+      })
+
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.message || 'Could not update employment status.')
+      }
+
+      const updated: Employee = await response.json()
+      setEmployees((current) =>
+        current.map((item) => (item.id === updated.id ? updated : item)),
+      )
+      setNotice(
+        `${updated.firstName} ${updated.lastName} is now ${status
+          .replace('_', ' ')
+          .toLowerCase()}.`,
+      )
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong.')
+    }
+  }
+
   function getAttendance(employeeId: number) {
     return attendance.find((record) => record.employeeId === employeeId)
   }
@@ -741,6 +811,30 @@ useEffect(() => {
 </a>
 
           <a
+            className={`nav-item ${activePage === 'dashboard' ? 'active' : ''}`}
+            href="#dashboard"
+            onClick={() => setActivePage('dashboard')}
+          >
+            <span>▤</span> Admin Dashboard
+          </a>
+
+          <a
+            className={`nav-item ${activePage === 'insights' ? 'active' : ''}`}
+            href="#insights"
+            onClick={() => setActivePage('insights')}
+          >
+            <span>✦</span> AI Insights
+          </a>
+
+          <a
+            className={`nav-item ${activePage === 'onboarding' ? 'active' : ''}`}
+            href="#onboarding"
+            onClick={() => setActivePage('onboarding')}
+          >
+            <span>☑</span> Onboarding
+          </a>
+
+          <a
             className={`nav-item ${activePage === 'payroll' ? 'active' : ''}`}
             href="#payroll"
             onClick={() => setActivePage('payroll')}
@@ -796,11 +890,21 @@ useEffect(() => {
 </div>
 
 
-          <div className="profile">
-            <div className="avatar profile-avatar">PR</div>
+          <div
+            className="profile"
+            role="button"
+            tabIndex={0}
+            title="Open my profile"
+            style={{ cursor: 'pointer' }}
+            onClick={() => setActivePage('profile')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') setActivePage('profile')
+            }}
+          >
+            <div className="avatar profile-avatar">{initialsOf(hrProfile)}</div>
             <div className="profile-info">
-              <strong>HR Administrator</strong>
-              <span>NexusHR workspace</span>
+              <strong>{hrProfile?.displayName || 'HR Administrator'}</strong>
+              <span>{hrProfile?.jobTitle || 'NexusHR workspace'}</span>
             </div>
             <span className="profile-menu">•••</span>
           </div>
@@ -819,6 +923,14 @@ useEffect(() => {
                     ? 'Workforce analytics'
                     : activePage === 'settings'
                       ? 'Settings'
+                      : activePage === 'profile'
+                        ? 'My Profile'
+                      : activePage === 'dashboard'
+                        ? 'Admin Dashboard'
+                      : activePage === 'insights'
+                        ? 'AI Insights'
+                      : activePage === 'onboarding'
+                        ? 'Onboarding'
                       : activePage === 'payroll'
                         ? 'Payroll'
                       : activePage === 'performance'
@@ -834,10 +946,17 @@ useEffect(() => {
             <span className="system-status">
               <span /> System online
             </span>
-            <button className="icon-button" aria-label="Notifications">
-              ♧
+            <NotificationBell />
+            <button
+              type="button"
+              className="avatar top-avatar"
+              title="My profile"
+              aria-label="Open my profile"
+              style={{ border: 0, cursor: 'pointer' }}
+              onClick={() => setActivePage('profile')}
+            >
+              {initialsOf(hrProfile)}
             </button>
-            <div className="avatar top-avatar">HR</div>
           </div>
         </header>
 
@@ -1090,10 +1209,38 @@ useEffect(() => {
                     />
                   </div>
 
-                  <span className="results-count">
-                    {filteredEmployees.length}{' '}
-                    {filteredEmployees.length === 1 ? 'employee' : 'employees'}
-                  </span>
+                  <div className="export-with-count">
+                    <span className="results-count">
+                      {filteredEmployees.length}{' '}
+                      {filteredEmployees.length === 1 ? 'employee' : 'employees'}
+                    </span>
+                    <ExportButtons
+                      filename="nexushr-employees"
+                      title="Employee directory"
+                      headers={[
+                        'Employee ID',
+                        'First name',
+                        'Last name',
+                        'Email',
+                        'Department',
+                        'Job title',
+                        'Status',
+                        'Joined',
+                        'Left',
+                      ]}
+                      rows={filteredEmployees.map((employee) => [
+                        `EMP-${String(employee.id).padStart(4, '0')}`,
+                        employee.firstName,
+                        employee.lastName,
+                        employee.email,
+                        employee.department,
+                        employee.jobTitle,
+                        employee.status ?? 'ACTIVE',
+                        employee.joiningDate,
+                        employee.offboardingDate,
+                      ])}
+                    />
+                  </div>
                 </div>
 
                 <div className="table-wrap">
@@ -1103,6 +1250,7 @@ useEffect(() => {
                         <th>EMPLOYEE</th>
                         <th>DEPARTMENT</th>
                         <th>JOB TITLE</th>
+                        <th>STATUS</th>
                         <th>EMPLOYEE ID</th>
                         <th>
                           <span className="sr-only">Actions</span>
@@ -1113,13 +1261,13 @@ useEffect(() => {
                     <tbody>
                       {loading ? (
                         <tr>
-                          <td colSpan={5} className="empty-state">
+                          <td colSpan={6} className="empty-state">
                             Loading employee records...
                           </td>
                         </tr>
                       ) : filteredEmployees.length === 0 ? (
                         <tr>
-                          <td colSpan={5} className="empty-state">
+                          <td colSpan={6} className="empty-state">
                             {search
                               ? 'No employees match your search.'
                               : 'No employees yet. Add your first employee to get started.'}
@@ -1150,6 +1298,33 @@ useEffect(() => {
                             </td>
 
                             <td>{employee.jobTitle || '—'}</td>
+
+                            <td>
+                              <select
+                                className={`status-select status-${(employee.status ?? 'ACTIVE').toLowerCase()}`}
+                                value={employee.status ?? 'ACTIVE'}
+                                aria-label={`Employment status for ${employee.firstName} ${employee.lastName}`}
+                                onChange={(event) =>
+                                  void changeEmployeeStatus(
+                                    employee,
+                                    event.target.value as EmployeeStatus,
+                                  )
+                                }
+                              >
+                                <option value="ACTIVE">Active</option>
+                                <option value="ON_NOTICE">On notice</option>
+                                <option value="OFFBOARDED">Offboarded</option>
+                              </select>
+                              {employee.offboardingDate ? (
+                                <small className="status-date">
+                                  Left {employee.offboardingDate}
+                                </small>
+                              ) : employee.joiningDate ? (
+                                <small className="status-date">
+                                  Joined {employee.joiningDate}
+                                </small>
+                              ) : null}
+                            </td>
 
                             <td>
                               <span className="employee-id">
@@ -1316,7 +1491,9 @@ useEffect(() => {
                           </td>
                         </tr>
                       ) : (
-                        employees.map((employee) => {
+                        employees
+                          .filter((employee) => employee.status !== 'OFFBOARDED')
+                          .map((employee) => {
                           const record = getAttendance(employee.id)
                           const status = record?.status ?? 'PRESENT'
 
@@ -1451,8 +1628,16 @@ useEffect(() => {
   <PeopleOps />
 ) : activePage === 'performance' ? (
   <PerformanceReviews />
+) : activePage === 'onboarding' ? (
+  <Onboarding />
 ) : activePage === 'payroll' ? (
   <PayrollPage />
+) : activePage === 'insights' ? (
+  <Insights />
+) : activePage === 'dashboard' ? (
+  <AdminDashboard />
+) : activePage === 'profile' ? (
+  <Profile onSaved={setHrProfile} />
 ) : null}
 
           
