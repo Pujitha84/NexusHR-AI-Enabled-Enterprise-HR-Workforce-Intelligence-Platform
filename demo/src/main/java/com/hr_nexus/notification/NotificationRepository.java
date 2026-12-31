@@ -1,4 +1,3 @@
-
 package com.hr_nexus.notification;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -14,4 +13,7 @@ public interface NotificationRepository
             Long employeeId);
 
     long countByEmployeeIdAndReadFalse(Long employeeId);
+
+    List<Notification> findTop50ByEmployeeIdOrderByCreatedAtDesc(
+            Long employeeId);
 }

@@ -1,4 +1,6 @@
+import SkillEngagement from './SkillEngagement'
 import './Insights.css'
+import ExportButtons from '../export/ExportButtons'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 
 type RiskLevel = 'HIGH' | 'MEDIUM' | 'LOW'
@@ -157,6 +159,28 @@ export default function Insights() {
             {item.label}
           </button>
         ))}
+        <ExportButtons
+          filename="nexushr-attrition-risk"
+          title="Attrition risk report"
+          headers={[
+            'Employee',
+            'Job title',
+            'Department',
+            'Risk score',
+            'Risk level',
+            'Reasons',
+            'Suggested action',
+          ]}
+          rows={visible.map((risk) => [
+            risk.employeeName,
+            risk.jobTitle,
+            risk.department,
+            risk.riskScore,
+            risk.riskLevel,
+            risk.reasons.join('; '),
+            risk.recommendation,
+          ])}
+        />
       </div>
 
       {loading ? (
@@ -220,6 +244,7 @@ export default function Insights() {
           </table>
         </div>
       )}
+      <SkillEngagement />
     </section>
   )
 }

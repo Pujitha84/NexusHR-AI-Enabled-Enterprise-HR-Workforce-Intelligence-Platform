@@ -9,6 +9,10 @@ import './lifecycle.css'
 import './theme.css'
 import Onboarding from './onboarding/Onboarding'
 import Insights from './insights/Insights'
+import ExportButtons from './export/ExportButtons'
+import NotificationBell from './notifications/NotificationBell'
+import AdminDashboard from './dashboard/AdminDashboard'
+import Profile, { initialsOf, type ProfileData } from './profile/Profile'
 
 type EmployeeStatus = 'ACTIVE' | 'ON_NOTICE' | 'OFFBOARDED'
 
@@ -387,8 +391,20 @@ function App() {
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
   const [activePage, setActivePage] = useState<
-  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll' | 'onboarding' | 'insights'
+  'overview' | 'attendance' | 'leave' | 'analytics' | 'settings' | 'peopleops' | 'performance' | 'payroll' | 'onboarding' | 'insights' | 'dashboard' | 'profile'
 >('overview')
+
+  // Name and details shown in the sidebar and top bar (edited on the Profile page)
+  const [hrProfile, setHrProfile] = useState<ProfileData | null>(null)
+
+  useEffect(() => {
+    fetch('/api/profile', { credentials: 'same-origin' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((data) => {
+        if (data) setHrProfile(data as ProfileData)
+      })
+      .catch(() => undefined)
+  }, [])
 
   const [attendanceDate, setAttendanceDate] = useState(today())
   const [attendance, setAttendance] = useState<AttendanceRecord[]>([])
@@ -795,6 +811,14 @@ useEffect(() => {
 </a>
 
           <a
+            className={`nav-item ${activePage === 'dashboard' ? 'active' : ''}`}
+            href="#dashboard"
+            onClick={() => setActivePage('dashboard')}
+          >
+            <span>▤</span> Admin Dashboard
+          </a>
+
+          <a
             className={`nav-item ${activePage === 'insights' ? 'active' : ''}`}
             href="#insights"
             onClick={() => setActivePage('insights')}
@@ -866,11 +890,21 @@ useEffect(() => {
 </div>
 
 
-          <div className="profile">
-            <div className="avatar profile-avatar">PR</div>
+          <div
+            className="profile"
+            role="button"
+            tabIndex={0}
+            title="Open my profile"
+            style={{ cursor: 'pointer' }}
+            onClick={() => setActivePage('profile')}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') setActivePage('profile')
+            }}
+          >
+            <div className="avatar profile-avatar">{initialsOf(hrProfile)}</div>
             <div className="profile-info">
-              <strong>HR Administrator</strong>
-              <span>NexusHR workspace</span>
+              <strong>{hrProfile?.displayName || 'HR Administrator'}</strong>
+              <span>{hrProfile?.jobTitle || 'NexusHR workspace'}</span>
             </div>
             <span className="profile-menu">•••</span>
           </div>
@@ -889,6 +923,10 @@ useEffect(() => {
                     ? 'Workforce analytics'
                     : activePage === 'settings'
                       ? 'Settings'
+                      : activePage === 'profile'
+                        ? 'My Profile'
+                      : activePage === 'dashboard'
+                        ? 'Admin Dashboard'
                       : activePage === 'insights'
                         ? 'AI Insights'
                       : activePage === 'onboarding'
@@ -908,10 +946,17 @@ useEffect(() => {
             <span className="system-status">
               <span /> System online
             </span>
-            <button className="icon-button" aria-label="Notifications">
-              ♧
+            <NotificationBell />
+            <button
+              type="button"
+              className="avatar top-avatar"
+              title="My profile"
+              aria-label="Open my profile"
+              style={{ border: 0, cursor: 'pointer' }}
+              onClick={() => setActivePage('profile')}
+            >
+              {initialsOf(hrProfile)}
             </button>
-            <div className="avatar top-avatar">HR</div>
           </div>
         </header>
 
@@ -1164,10 +1209,38 @@ useEffect(() => {
                     />
                   </div>
 
-                  <span className="results-count">
-                    {filteredEmployees.length}{' '}
-                    {filteredEmployees.length === 1 ? 'employee' : 'employees'}
-                  </span>
+                  <div className="export-with-count">
+                    <span className="results-count">
+                      {filteredEmployees.length}{' '}
+                      {filteredEmployees.length === 1 ? 'employee' : 'employees'}
+                    </span>
+                    <ExportButtons
+                      filename="nexushr-employees"
+                      title="Employee directory"
+                      headers={[
+                        'Employee ID',
+                        'First name',
+                        'Last name',
+                        'Email',
+                        'Department',
+                        'Job title',
+                        'Status',
+                        'Joined',
+                        'Left',
+                      ]}
+                      rows={filteredEmployees.map((employee) => [
+                        `EMP-${String(employee.id).padStart(4, '0')}`,
+                        employee.firstName,
+                        employee.lastName,
+                        employee.email,
+                        employee.department,
+                        employee.jobTitle,
+                        employee.status ?? 'ACTIVE',
+                        employee.joiningDate,
+                        employee.offboardingDate,
+                      ])}
+                    />
+                  </div>
                 </div>
 
                 <div className="table-wrap">
@@ -1561,6 +1634,10 @@ useEffect(() => {
   <PayrollPage />
 ) : activePage === 'insights' ? (
   <Insights />
+) : activePage === 'dashboard' ? (
+  <AdminDashboard />
+) : activePage === 'profile' ? (
+  <Profile onSaved={setHrProfile} />
 ) : null}
 
           

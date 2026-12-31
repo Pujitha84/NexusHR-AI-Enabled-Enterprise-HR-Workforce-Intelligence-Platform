@@ -6,3 +6,5 @@ dist/
 *.bak
 *.backup
 .env
+
+k8s/secret.yaml

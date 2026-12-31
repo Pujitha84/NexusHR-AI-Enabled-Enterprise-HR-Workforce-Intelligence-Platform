@@ -1,5 +1,6 @@
-
 package com.hr_nexus.auth;
+
+import java.time.LocalDateTime;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -34,7 +35,52 @@ public class AppUser {
     @Column(name = "employee_id", unique = true)
     private Long employeeId;
 
+    // Profile details (all optional, edited on the Profile page)
+    @Column(length = 100)
+    private String displayName;
+
+    @Column(length = 30)
+    private String phone;
+
+    @Column(length = 100)
+    private String jobTitle;
+
+    // Empty for accounts created before this field existed
+    private LocalDateTime createdAt = LocalDateTime.now();
+
     public AppUser() {
+    }
+
+    public String getDisplayName() {
+        return displayName;
+    }
+
+    public void setDisplayName(String displayName) {
+        this.displayName = displayName;
+    }
+
+    public String getPhone() {
+        return phone;
+    }
+
+    public void setPhone(String phone) {
+        this.phone = phone;
+    }
+
+    public String getJobTitle() {
+        return jobTitle;
+    }
+
+    public void setJobTitle(String jobTitle) {
+        this.jobTitle = jobTitle;
+    }
+
+    public LocalDateTime getCreatedAt() {
+        return createdAt;
+    }
+
+    public void setCreatedAt(LocalDateTime createdAt) {
+        this.createdAt = createdAt;
     }
 
     public Long getId() {

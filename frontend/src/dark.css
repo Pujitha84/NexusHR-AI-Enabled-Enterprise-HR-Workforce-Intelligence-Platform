@@ -1,0 +1,399 @@
+/*
+ * NexusHR dark theme: a deep plum palette that matches the light theme.
+ * It is switched on by <html data-theme="dark"> (see darkMode.ts).
+ */
+html[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #150f18;
+  --surface: #1f1623;
+  --surface-2: #281d2d;
+  --surface-3: #31243a;
+  --line: #3a2c40;
+  --text: #f1e8f3;
+  --text-2: #c9bacc;
+  --muted: #a091a4;
+  --accent: #d58bcb;
+  --accent-btn: #b052a2;
+  --accent-btn-hover: #c261b3;
+  --accent-soft: rgba(176, 82, 162, 0.2);
+  --ok-bg: #12301f;  --ok-text: #7ee0a6;  --ok-line: #21593a;
+  --warn-bg: #3a2c10; --warn-text: #f2c76a; --warn-line: #67501b;
+  --bad-bg: #3b1a1f;  --bad-text: #ff9fa0;  --bad-line: #6b2c33;
+  background: var(--bg);
+}
+
+/* ---- base ---- */
+html[data-theme='dark'] body,
+html[data-theme='dark'] #root,
+html[data-theme='dark'] :root {
+  background: var(--bg);
+  color: var(--text);
+}
+html[data-theme='dark'] h1,
+html[data-theme='dark'] h2,
+html[data-theme='dark'] h3,
+html[data-theme='dark'] h4 { color: var(--text); }
+html[data-theme='dark'] a { color: inherit; }
+html[data-theme='dark'] ::placeholder { color: var(--muted); opacity: 1; }
+html[data-theme='dark'] ::selection { background: var(--accent-btn); color: #fff; }
+
+/* ---- layout: sidebar and top bar ---- */
+html[data-theme='dark'] .sidebar { background: #110b14; border-right: 1px solid var(--line); }
+html[data-theme='dark'] .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+html[data-theme='dark'] .breadcrumbs { color: var(--muted); }
+html[data-theme='dark'] .breadcrumbs span { color: var(--line); }
+html[data-theme='dark'] .breadcrumbs strong { color: var(--text-2); }
+html[data-theme='dark'] .system-status,
+html[data-theme='dark'] .icon-button { color: var(--muted); }
+html[data-theme='dark'] .top-avatar,
+html[data-theme='dark'] .profile-avatar,
+html[data-theme='dark'] .employee-avatar { background: var(--accent-soft); color: var(--accent); }
+html[data-theme='dark'] .brand { color: var(--text); }
+html[data-theme='dark'] .page-footer,
+html[data-theme='dark'] .results-count { color: var(--muted); }
+
+/* ---- text ---- */
+html[data-theme='dark'] .eyebrow,
+html[data-theme='dark'] .login-eyebrow { color: var(--accent); }
+html[data-theme='dark'] .subtitle,
+html[data-theme='dark'] .directory-header p,
+html[data-theme='dark'] .section-heading p,
+html[data-theme='dark'] .stat-top,
+html[data-theme='dark'] .stat-foot,
+html[data-theme='dark'] .employee-details span,
+html[data-theme='dark'] .employee-id,
+html[data-theme='dark'] .empty-state,
+html[data-theme='dark'] .table-footer,
+html[data-theme='dark'] .analytics-empty,
+html[data-theme='dark'] .analytics-footnote,
+html[data-theme='dark'] .analytics-date-label,
+html[data-theme='dark'] .analytics-date-label span,
+html[data-theme='dark'] .analytics-data-note p,
+html[data-theme='dark'] .settings-preference-row small,
+html[data-theme='dark'] .settings-fields label,
+html[data-theme='dark'] .settings-section-title p,
+html[data-theme='dark'] .pay-heading p,
+html[data-theme='dark'] .pay-stat span,
+html[data-theme='dark'] .perf-heading p,
+html[data-theme='dark'] .perf-stat span,
+html[data-theme='dark'] .ins-heading p,
+html[data-theme='dark'] .ins-card span,
+html[data-theme='dark'] .ins-card small,
+html[data-theme='dark'] .ins-sub,
+html[data-theme='dark'] .onb-heading p,
+html[data-theme='dark'] .onb-hint,
+html[data-theme='dark'] .onb-meta,
+html[data-theme='dark'] .status-date,
+html[data-theme='dark'] .notif-empty,
+html[data-theme='dark'] .notif-time,
+html[data-theme='dark'] .login-description,
+html[data-theme='dark'] .login-footer { color: var(--muted); }
+
+html[data-theme='dark'] .stat-number,
+html[data-theme='dark'] .employee-details strong,
+html[data-theme='dark'] .analytics-bar-label strong,
+html[data-theme='dark'] .settings-preference-row strong,
+html[data-theme='dark'] .settings-section-title h2,
+html[data-theme='dark'] .people-ops-page,
+html[data-theme='dark'] .pay-page,
+html[data-theme='dark'] .perf-page,
+html[data-theme='dark'] .ins-page,
+html[data-theme='dark'] .onb-page,
+html[data-theme='dark'] .nx-page,
+html[data-theme='dark'] .onb-step-done,
+html[data-theme='dark'] .onb-step-current { color: var(--text); }
+
+html[data-theme='dark'] td,
+html[data-theme='dark'] .analytics-bar-label,
+html[data-theme='dark'] .ins-reasons,
+html[data-theme='dark'] .ins-action,
+html[data-theme='dark'] .ins-how ul,
+html[data-theme='dark'] .notif-message,
+html[data-theme='dark'] .people-ops-page form label,
+html[data-theme='dark'] .employee-form label,
+html[data-theme='dark'] .ins-filter,
+html[data-theme='dark'] .nx-sub,
+html[data-theme='dark'] .nx-form label { color: var(--text-2); }
+
+html[data-theme='dark'] .nx-sub,
+html[data-theme='dark'] .nx-muted,
+html[data-theme='dark'] .nx-label { color: var(--muted); }
+
+/* ---- cards and panels ---- */
+html[data-theme='dark'] .stat-card,
+html[data-theme='dark'] .directory-card,
+html[data-theme='dark'] .form-card,
+html[data-theme='dark'] .analytics-panel,
+html[data-theme='dark'] .settings-card,
+html[data-theme='dark'] .pay-stat,
+html[data-theme='dark'] .pay-form,
+html[data-theme='dark'] .pay-table-wrap,
+html[data-theme='dark'] .perf-stat,
+html[data-theme='dark'] .perf-form,
+html[data-theme='dark'] .perf-card,
+html[data-theme='dark'] .ins-card,
+html[data-theme='dark'] .ins-how,
+html[data-theme='dark'] .ins-table-wrap,
+html[data-theme='dark'] .onb-card,
+html[data-theme='dark'] .onb-start,
+html[data-theme='dark'] .onb-item,
+html[data-theme='dark'] .onb-step,
+html[data-theme='dark'] .people-ops-page form,
+html[data-theme='dark'] .login-card,
+html[data-theme='dark'] .nx-card,
+html[data-theme='dark'] .nx-topbar,
+html[data-theme='dark'] .nx-tabs,
+html[data-theme='dark'] .notif-panel {
+  background: var(--surface);
+  border-color: var(--line);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+}
+html[data-theme='dark'] .analytics-data-note,
+html[data-theme='dark'] .settings-disclaimer,
+html[data-theme='dark'] .settings-actions,
+html[data-theme='dark'] .onb-comment,
+html[data-theme='dark'] .notif-form,
+html[data-theme='dark'] .help-card {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--text-2);
+}
+html[data-theme='dark'] .settings-disclaimer strong { color: var(--accent); }
+html[data-theme='dark'] .settings-divider,
+html[data-theme='dark'] .settings-preference-row,
+html[data-theme='dark'] .onb-history li,
+html[data-theme='dark'] .onb-docs li,
+html[data-theme='dark'] .table-footer,
+html[data-theme='dark'] .notif-head,
+html[data-theme='dark'] .notif-item { border-color: var(--line); }
+html[data-theme='dark'] .settings-divider { background: var(--line); }
+html[data-theme='dark'] .notif-head { background: var(--surface); }
+
+/* ---- tables ---- */
+html[data-theme='dark'] table,
+html[data-theme='dark'] .nx-table { background: transparent; border-color: var(--line); }
+html[data-theme='dark'] thead,
+html[data-theme='dark'] .nx-table th { background: var(--surface-2); }
+html[data-theme='dark'] th,
+html[data-theme='dark'] .nx-table th,
+html[data-theme='dark'] .pay-table th,
+html[data-theme='dark'] .ins-table th { color: var(--muted); border-color: var(--line); }
+html[data-theme='dark'] td,
+html[data-theme='dark'] .nx-table td,
+html[data-theme='dark'] .pay-table td,
+html[data-theme='dark'] .ins-table td { border-color: var(--line); }
+html[data-theme='dark'] tbody tr:hover td { background: rgba(255, 255, 255, 0.025); }
+
+/* ---- form controls ---- */
+html[data-theme='dark'] input,
+html[data-theme='dark'] select,
+html[data-theme='dark'] textarea,
+html[data-theme='dark'] .search-box,
+html[data-theme='dark'] .nx-input,
+html[data-theme='dark'] .nx-select,
+html[data-theme='dark'] .nx-textarea,
+html[data-theme='dark'] .employee-form input,
+html[data-theme='dark'] .employee-form select,
+html[data-theme='dark'] .pay-field input,
+html[data-theme='dark'] .pay-field select,
+html[data-theme='dark'] .pay-filter select,
+html[data-theme='dark'] .perf-field input,
+html[data-theme='dark'] .perf-field select,
+html[data-theme='dark'] .perf-field textarea,
+html[data-theme='dark'] .onb-start select,
+html[data-theme='dark'] .onb-field input,
+html[data-theme='dark'] .onb-field select,
+html[data-theme='dark'] .onb-field textarea,
+html[data-theme='dark'] .notif-form input,
+html[data-theme='dark'] .notif-form textarea,
+html[data-theme='dark'] .analytics-date-label input,
+html[data-theme='dark'] .settings-fields input,
+html[data-theme='dark'] .people-ops-page textarea,
+html[data-theme='dark'] .login-card input {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--text);
+}
+html[data-theme='dark'] .search-box input { background: transparent; }
+html[data-theme='dark'] input:focus,
+html[data-theme='dark'] select:focus,
+html[data-theme='dark'] textarea:focus,
+html[data-theme='dark'] .search-box:focus-within {
+  border-color: var(--accent-btn);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: 0;
+}
+
+/* ---- buttons ---- */
+html[data-theme='dark'] .primary-button,
+html[data-theme='dark'] .pay-button,
+html[data-theme='dark'] .perf-button,
+html[data-theme='dark'] .onb-button,
+html[data-theme='dark'] .people-ops-page button,
+html[data-theme='dark'] .notif-form button,
+html[data-theme='dark'] .nx-btn { background: var(--accent-btn); color: #fff; }
+html[data-theme='dark'] .primary-button:hover,
+html[data-theme='dark'] .onb-button:hover,
+html[data-theme='dark'] .people-ops-page button:hover,
+html[data-theme='dark'] .nx-btn:hover:not(:disabled) { background: var(--accent-btn-hover); }
+html[data-theme='dark'] .secondary-button,
+html[data-theme='dark'] .ins-refresh,
+html[data-theme='dark'] .export-buttons button,
+html[data-theme='dark'] .pay-actions button,
+html[data-theme='dark'] .nx-btn.ghost,
+html[data-theme='dark'] .theme-toggle {
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  color: var(--accent);
+}
+html[data-theme='dark'] .secondary-button:hover,
+html[data-theme='dark'] .export-buttons button:hover:not(:disabled),
+html[data-theme='dark'] .nx-btn.ghost:hover { background: var(--surface-3); border-color: var(--accent-btn); }
+html[data-theme='dark'] .edit-button { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+html[data-theme='dark'] .edit-button:hover { background: rgba(176, 82, 162, 0.32); }
+html[data-theme='dark'] .delete-button,
+html[data-theme='dark'] .pay-actions .pay-delete,
+html[data-theme='dark'] .perf-delete,
+html[data-theme='dark'] .onb-button-danger,
+html[data-theme='dark'] .nx-btn.danger { background: transparent; border: 1px solid var(--bad-line); color: var(--bad-text); }
+html[data-theme='dark'] .delete-button:hover,
+html[data-theme='dark'] .onb-button-danger:hover,
+html[data-theme='dark'] .nx-btn.danger:hover { background: var(--bad-bg); }
+html[data-theme='dark'] .login-card button,
+html[data-theme='dark'] .login-logo,
+html[data-theme='dark'] .brand-mark { color: #fff; }
+html[data-theme='dark'] .ins-filter { background: var(--surface-2); border-color: var(--line); }
+html[data-theme='dark'] .ins-filter.active { background: var(--accent-btn); border-color: var(--accent-btn); color: #fff; }
+html[data-theme='dark'] .ins-how summary,
+html[data-theme='dark'] .notif-head-actions button,
+html[data-theme='dark'] .onb-doc-actions a { color: var(--accent); }
+html[data-theme='dark'] .close-button { color: var(--muted); }
+
+/* ---- pills, badges, status ---- */
+html[data-theme='dark'] .department-pill { background: var(--accent-soft); color: var(--accent); }
+html[data-theme='dark'] .analytics-total { background: var(--accent-soft); color: var(--accent); }
+html[data-theme='dark'] .purple { background: var(--accent-soft); color: var(--accent); }
+html[data-theme='dark'] .blue { background: rgba(160, 120, 210, 0.2); color: #c9a8ee; }
+html[data-theme='dark'] .orange { background: rgba(230, 150, 70, 0.2); color: #f0b36d; }
+html[data-theme='dark'] .green { background: rgba(60, 190, 140, 0.2); color: #6fe0b4; }
+html[data-theme='dark'] .coming-soon { background: var(--accent-soft); color: var(--accent); }
+
+html[data-theme='dark'] .ins-pill-high,
+html[data-theme='dark'] .status-select.status-offboarded,
+html[data-theme='dark'] .onb-pill-rejected { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-line); }
+html[data-theme='dark'] .ins-pill-medium,
+html[data-theme='dark'] .status-select.status-on_notice,
+html[data-theme='dark'] .onb-pill-in_progress { background: var(--warn-bg); color: var(--warn-text); border-color: var(--warn-line); }
+html[data-theme='dark'] .ins-pill-low,
+html[data-theme='dark'] .status-select.status-active,
+html[data-theme='dark'] .onb-pill-completed,
+html[data-theme='dark'] .onb-pill-approved { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-line); }
+html[data-theme='dark'] .status-select,
+html[data-theme='dark'] .onb-pill,
+html[data-theme='dark'] .onb-step-badge { background: var(--surface-3); color: var(--text-2); border-color: var(--line); }
+html[data-theme='dark'] .onb-step-done .onb-step-badge,
+html[data-theme='dark'] .onb-step-current .onb-step-badge { color: #fff; }
+html[data-theme='dark'] .onb-step-done .onb-step-badge { background: #3f9a68; }
+html[data-theme='dark'] .onb-step-current .onb-step-badge { background: var(--accent-btn); }
+html[data-theme='dark'] .onb-step-rejected { color: var(--bad-text); }
+html[data-theme='dark'] .onb-item:hover { border-color: var(--accent-btn); }
+html[data-theme='dark'] .onb-item.selected { background: var(--accent-soft); border-color: var(--accent-btn); }
+html[data-theme='dark'] .onb-card-rejected { background: var(--bad-bg); border-color: var(--bad-line); }
+html[data-theme='dark'] .onb-card-done { background: var(--ok-bg); border-color: var(--ok-line); }
+html[data-theme='dark'] .onb-dot { background: var(--surface-3); }
+html[data-theme='dark'] .onb-dot-done { background: #3f9a68; }
+html[data-theme='dark'] .onb-dot-current { background: var(--accent-btn); }
+html[data-theme='dark'] .onb-dot-rejected { background: #d6504a; }
+html[data-theme='dark'] .onb-link-danger { color: var(--bad-text); }
+
+/* ---- messages ---- */
+html[data-theme='dark'] .error-message,
+html[data-theme='dark'] .pay-error,
+html[data-theme='dark'] .perf-error,
+html[data-theme='dark'] .ins-error,
+html[data-theme='dark'] .onb-error,
+html[data-theme='dark'] .notif-error,
+html[data-theme='dark'] .login-error,
+html[data-theme='dark'] .nx-error { background: var(--bad-bg); color: var(--bad-text); border-color: var(--bad-line); }
+html[data-theme='dark'] .success-message,
+html[data-theme='dark'] .pay-notice,
+html[data-theme='dark'] .perf-notice,
+html[data-theme='dark'] .onb-notice,
+html[data-theme='dark'] .notif-notice,
+html[data-theme='dark'] .nx-notice { background: var(--ok-bg); color: var(--ok-text); border-color: var(--ok-line); }
+html[data-theme='dark'] .export-message { color: var(--bad-text); }
+
+/* ---- bars and charts ---- */
+html[data-theme='dark'] .analytics-bar-track,
+html[data-theme='dark'] .ins-meter,
+html[data-theme='dark'] .nx-bar { background: var(--surface-3); }
+html[data-theme='dark'] .analytics-bar-fill.not-recorded { background: #5b4a62; }
+html[data-theme='dark'] .nx-hbar,
+html[data-theme='dark'] .nx-legend { color: var(--text-2); }
+html[data-theme='dark'] svg text { fill: var(--muted); }
+html[data-theme='dark'] svg line[stroke='#efebef'] { stroke: var(--line); }
+
+/* ---- notifications ---- */
+html[data-theme='dark'] .notif-panel { color: var(--text); box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55); }
+html[data-theme='dark'] .notif-item { background: var(--surface); color: var(--text); }
+html[data-theme='dark'] .notif-item:hover { background: var(--surface-2); }
+html[data-theme='dark'] .notif-item.unread { background: var(--accent-soft); }
+html[data-theme='dark'] .notif-dot { background: #6d5a72; }
+
+/* ---- portal tabs ---- */
+html[data-theme='dark'] .nx-tab { color: var(--muted); }
+html[data-theme='dark'] .nx-tab.active { color: var(--accent); border-bottom-color: var(--accent-btn); }
+html[data-theme='dark'] .nx-badge { background: var(--surface-3); color: var(--text-2); }
+html[data-theme='dark'] .nx-badge.good, html[data-theme='dark'] .nx-badge.HIGH, html[data-theme='dark'] .nx-badge.PRESENT,
+html[data-theme='dark'] .nx-badge.APPROVED, html[data-theme='dark'] .nx-badge.COMPLETED,
+html[data-theme='dark'] .nx-badge.IMPROVING, html[data-theme='dark'] .nx-badge.risk-LOW { background: var(--ok-bg); color: var(--ok-text); }
+html[data-theme='dark'] .nx-badge.warn, html[data-theme='dark'] .nx-badge.MODERATE, html[data-theme='dark'] .nx-badge.PENDING,
+html[data-theme='dark'] .nx-badge.IN_PROGRESS, html[data-theme='dark'] .nx-badge.STABLE,
+html[data-theme='dark'] .nx-badge.MEDIUM, html[data-theme='dark'] .nx-badge.risk-MEDIUM { background: var(--warn-bg); color: var(--warn-text); }
+html[data-theme='dark'] .nx-badge.bad, html[data-theme='dark'] .nx-badge.LOW, html[data-theme='dark'] .nx-badge.ABSENT,
+html[data-theme='dark'] .nx-badge.REJECTED, html[data-theme='dark'] .nx-badge.DECLINING,
+html[data-theme='dark'] .nx-badge.risk-HIGH { background: var(--bad-bg); color: var(--bad-text); }
+html[data-theme='dark'] .nx-badge.ON_LEAVE, html[data-theme='dark'] .nx-badge.NOT_MARKED,
+html[data-theme='dark'] .nx-badge.UNKNOWN, html[data-theme='dark'] .nx-badge.NO_DATA,
+html[data-theme='dark'] .nx-badge.NOT_STARTED { background: var(--surface-3); color: var(--muted); }
+
+/* ---- login page ---- */
+html[data-theme='dark'] .login-page {
+  background:
+    radial-gradient(circle at 15% 10%, rgba(176, 82, 162, 0.22), transparent 45%),
+    radial-gradient(circle at 85% 90%, rgba(120, 70, 160, 0.2), transparent 45%),
+    var(--bg);
+  color: var(--text);
+}
+html[data-theme='dark'] .login-card { box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); }
+html[data-theme='dark'] .login-demo { color: var(--text-2); }
+html[data-theme='dark'] .login-demo button {
+  background: var(--surface-2) !important;
+  border-color: var(--line) !important;
+  color: var(--text) !important;
+}
+
+/* ---- the toggle button ---- */
+.theme-toggle {
+  padding: 8px 12px;
+  border: 1px solid #dfe4ee;
+  border-radius: 8px;
+  background: #fff;
+  color: #4a3f49;
+  cursor: pointer;
+  font-size: 13px;
+}
+
+/* ---- top bar with the signed-in user (it uses inline styles, hence !important) ---- */
+html[data-theme='dark'] #root > header,
+html[data-theme='dark'] #root > div > header {
+  background: #110b14 !important;
+  border-bottom: 1px solid var(--line) !important;
+  color: var(--text-2) !important;
+}
+html[data-theme='dark'] #root > header button:not(.theme-toggle) {
+  background: var(--surface-2) !important;
+  border: 1px solid var(--line) !important;
+  color: var(--text) !important;
+}
+html[data-theme='dark'] #root > header button:not(.theme-toggle):hover { background: var(--surface-3) !important; }
